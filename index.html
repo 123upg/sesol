@@ -73,7 +73,7 @@ button{font:inherit;font-weight:700;color:var(--ab);background:var(--ac);border:
     <button id="fs" class="sub">전체화면</button>
   </div>
   <div id="mpbox">
-    <div style="font-weight:700;font-size:13px">P2P 실시간 멀티플레이 (방 코드 공유)</div>
+    <div style="font-weight:700;font-size:13px">실시간 멀티플레이 (방 코드 공유)</div>
     <div class="row">
       <button id="mkroom">방 만들기</button>
       <input id="rcode" maxlength="4" placeholder="코드4자">
@@ -246,9 +246,24 @@ const hold=(id,on,off)=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();on
 hold('bf',()=>fi=1,()=>fi=0);hold('bj',()=>J=1,()=>J=0);hold('br',reload);hold('bw',()=>sw((wi+1)%3));
 hold('bf2',()=>fi=1,()=>fi=0);hold('ba',()=>{ads=!ads});[0,1,2].forEach(i=>hold('s'+i,()=>skill(i)));['bf','bf2'].forEach(id=>{const b=$(id);let lx=0,ly=0;b.addEventListener('pointerdown',e=>{lx=e.clientX;ly=e.clientY;try{b.setPointerCapture(e.pointerId)}catch(_){}});b.addEventListener('pointermove',e=>{if(!fi||st!=1)return;look(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY})});
 
-/* ---------- multiplayer (PeerJS WebRTC P2P) ---------- */
-let mm=0,peer=null,conns={},rp={},dth=0,lsend=0,sbt=0,roomCode='',isHost=false;
-const PREFIX='tsweep3d-';
+/* ---------- multiplayer (PeerJS + ICE/TURN Relay for Mobile Data) ---------- */
+let mm=0,peer=null,conns={},rp={},dth=0,lsend=0,sbt=0,roomCode='',isHost=false,kaTimer=0;
+const PREFIX='tsweep3d-game-';
+const PEER_CFG={
+  debug:1,
+  config:{
+    iceServers:[
+      {urls:'stun:stun.l.google.com:19302'},
+      {urls:'stun:stun1.l.google.com:19302'},
+      {urls:'stun:global.stun.twilio.com:3478'},
+      {
+        urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],
+        username:'openrelayproject',
+        credential:'openrelayproject'
+      }
+    ]
+  }
+};
 const hueOf=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 
 $('gm').onclick=()=>$('mpbox').classList.toggle('on');
@@ -268,7 +283,6 @@ function handleMsg(fromId,d){
   if(!d||!d.t)return;
   const sender=d.id||fromId;
   if(sender===peer?.id)return;
-  // 호스트면 다른 클라이언트들에게 릴레이 브로드캐스트
   if(isHost)mpSend(d,fromId);
 
   if(d.t==='state'){
@@ -304,10 +318,13 @@ function handleMsg(fromId,d){
 }
 
 function bindConn(conn){
-  conn.on('open',()=>{
+  conns[conn.peer]=conn;
+  const onOpen=()=>{
     conns[conn.peer]=conn;
     sendState(true);
-  });
+  };
+  if(conn.open)onOpen();
+  conn.on('open',onOpen);
   conn.on('data',d=>handleMsg(conn.peer,d));
   const dropConn=()=>{
     delete conns[conn.peer];
@@ -333,33 +350,46 @@ $('mkroom').onclick=()=>{
   mpStop();
   const code=makeCode();
   $('msg').textContent='방 ['+code+'] 생성 중...';
-  peer=new Peer(PREFIX+code);
+  peer=new Peer(PREFIX+code,PEER_CFG);
   peer.on('open',()=>startMultiGame(code,true));
   peer.on('connection',conn=>bindConn(conn));
-  peer.on('error',e=>{$('msg').textContent='방 생성 실패 ('+e.type+'). 다시 시도해 주세요.'});
+  peer.on('disconnected',()=>{if(peer&&!peer.destroyed)try{peer.reconnect()}catch(_){}});
+  peer.on('error',e=>{$('msg').textContent='방 생성 오류 ('+e.type+'). 다시 눌러 주세요.'});
 };
 
 $('jnroom').onclick=()=>{
   aud();
   if(!window.Peer){$('msg').textContent='멀티 모듈(PeerJS)을 불러오지 못했어요.';return}
-  const code=$('rcode').value.trim().toUpperCase();
-  if(code.length!==4){$('msg').textContent='4자리 방 코드를 입력하세요.';return}
+  const code=$('rcode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==4){$('msg').textContent='4자리 방 코드를 정확히 입력하세요.';return}
   mpStop();
-  $('msg').textContent='방 ['+code+'] 연결 중...';
-  peer=new Peer();
+  $('msg').textContent='방 ['+code+'] 서버 탐색 중...';
+  peer=new Peer(PEER_CFG);
+  let done=false;
+  const fail=(txt)=>{if(done)return;done=true;$('msg').textContent=txt;mpStop()};
+  const tm=setTimeout(()=>fail('연결 시간 초과. 방장이 화면을 켜둔 상태인지 확인하세요.'),12000);
+
   peer.on('open',()=>{
-    const conn=peer.connect(PREFIX+code,{reliable:false});
-    const tm=setTimeout(()=>{if(!conn.open){$('msg').textContent='방을 찾을 수 없어요. 코드를 확인해 주세요.';mpStop()}},6000);
-    conn.on('open',()=>{clearTimeout(tm);bindConn(conn);startMultiGame(code,false)});
-    conn.on('error',()=>{clearTimeout(tm);$('msg').textContent='연결에 실패했어요.';mpStop()});
+    $('msg').textContent='방 ['+code+'] P2P 터널 연결 중...';
+    const conn=peer.connect(PREFIX+code,{reliable:true,serialization:'json'});
+    conn.on('open',()=>{
+      if(done)return;done=true;clearTimeout(tm);
+      bindConn(conn);
+      startMultiGame(code,false);
+    });
+    conn.on('error',err=>{clearTimeout(tm);fail('연결 실패 ('+(err?.type||'error')+')')});
   });
-  peer.on('error',e=>{$('msg').textContent='접속 오류 ('+e.type+')'});
+  peer.on('error',e=>{
+    clearTimeout(tm);
+    if(e.type==='peer-unavailable')fail('존재하지 않는 방 코드['+code+']입니다.');
+    else fail('접속 오류 ('+e.type+')');
+  });
 };
 
 function sendState(force){
   if(!mm||!peer)return;
   const n=performance.now();
-  if(!force&&n-lsend<45)return;
+  if(!force&&n-lsend<50)return;
   lsend=n;
   mpSend({t:'state',x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),yaw:+pl.yaw.toFixed(2),al:pl.dead?0:1,k:kills,d:dth,c:ch,clk:bu.cloak>0?1:0});
 }
@@ -391,7 +421,7 @@ function mpTick(dt){
   let t='';
   if(pl.dead){pl.dt-=dt;t='전사! '+Math.max(1,Math.ceil(pl.dt))+'초 후 부활';if(pl.dt<=0){t='';mpSpawn()}}
   const e=$('tip');if(e.textContent!=t)e.textContent=t;
-  sendState(false);
+  kaTimer+=dt;if(kaTimer>1){kaTimer=0;sendState(true)}else sendState(false);
 }
 
 function mpFx(dt){
