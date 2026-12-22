@@ -1212,6 +1212,12 @@ body.fl-modal .menu-right{display:flex!important}
 /* v153 */
 #ov[hidden]{display:none!important}
 .fl-card{padding:6px 14px}
+
+/* v155: 두 번 눌러 출격 */
+.fl-map::before{content:"한 번 더 눌러 출격"!important;opacity:0!important}
+.fl-map.armed::before{opacity:1!important;animation:flArm 1s ease-in-out infinite}
+@keyframes flArm{50%{filter:brightness(1.35)}}
+.fl-map.armed{outline:3px solid var(--hc);outline-offset:-3px}
 </style>
 </head><body><div id="bootLd"><div class="bl-sub">TACTICAL FPS</div><div class="bl-t">택티컬 스윕 3D</div><div class="bl-ring"></div><div class="bl-bar"><div class="bl-fill" id="blFill"></div></div><div class="bl-msg" id="blMsg">불러오는 중…</div></div>
 <script>
@@ -46248,7 +46254,7 @@ Falling star garden|Open blossoms cast streamers beyond the garden.|480652 ff49b
   function show(s){FL.scr=s;flow.querySelectorAll('.fl-scr').forEach(x=>x.classList.toggle('on',x.id==='fl'+s[0].toUpperCase()+s.slice(1)));
     if(s==='home'||s==='hero'){const host=flow.querySelector('#fl'+(s==='home'?'Home':'Hero')+' .fl-stage');if(stg&&stg.parentNode!==host)host.appendChild(stg)}
     if(s==='hero'){const sc=$('flHero');if(strip&&strip.parentNode!==sc)sc.appendChild(strip);if(info&&info.parentNode!==sc)sc.appendChild(info)}
-    if(s==='map'){const cur=sanitizeMap(MAP_SEL);flow.querySelectorAll('.fl-map').forEach(b=>b.classList.toggle('on',+b.dataset.map===cur))}
+    if(s==='map'){const cur=sanitizeMap(MAP_SEL);flow.querySelectorAll('.fl-map').forEach(b=>{b.classList.toggle('on',+b.dataset.map===cur);b.classList.remove('armed')})}
     if(s==='mp'){try{if(mpb)mpb.classList.add('on');if(matchCfg.mode==='1v1'){const b=document.querySelector('#mpModeSeg [data-mpmode="ffa"]');if(b)b.click()}syncModeButtonsUI();startLobbyHub();queryRoomsFromHub();syncPick()}catch(e){console.warn(e)}}
     nick();feat()}
   FL.show=show;
@@ -46258,9 +46264,10 @@ Falling star garden|Open blossoms cast streamers beyond the garden.|480652 ff49b
     if(t.dataset.go){show(t.dataset.go);return}
     if(t.dataset.tab){document.querySelectorAll('.nav-item').forEach(n=>{if(n.dataset.tab===t.dataset.tab)n.click()});document.body.classList.add('fl-modal');return}
     if(t.dataset.mode){FL.mode=t.dataset.mode;if(FL.mode==='mp')show('mp');else show('hero');return}
-    if(t.classList.contains('fl-map')){const btn=document.querySelector('#mapPickRow .wep-pick-btn[data-map="'+t.dataset.map+'"]');if(btn)btn.click();
-      flow.querySelectorAll('.fl-map').forEach(b=>b.classList.toggle('on',b===t));
-      setTimeout(()=>{const go=$(FL.mode==='pr'?'gp':'go');if(go)go.click()},140);return}
+    if(t.classList.contains('fl-map')){
+      if(!t.classList.contains('armed')){const btn=document.querySelector('#mapPickRow .wep-pick-btn[data-map="'+t.dataset.map+'"]');if(btn)btn.click();
+        flow.querySelectorAll('.fl-map').forEach(b=>{b.classList.toggle('on',b===t);b.classList.toggle('armed',b===t)});return}
+      t.classList.remove('armed');setTimeout(()=>{const go=$(FL.mode==='pr'?'gp':'go');if(go)go.click()},60);return}
   });
   /* 설정·닉네임 창 닫기 */
   ['pane-settings','pane-profile'].forEach(id=>{const p=$(id);if(!p)return;const x=document.createElement('button');x.className='fl-x';x.textContent='✕';x.onclick=e=>{e.stopPropagation();document.body.classList.remove('fl-modal');nick()};p.appendChild(x)});
