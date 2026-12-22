@@ -1152,6 +1152,66 @@ html body #multiKillBanner.on{transform:translate(-50%,-50%) scale(1) skewX(-8de
   #mapPickRow .wep-pick-btn{height:26px!important}
   .mode-cards{gap:5px!important}
 }
+/* ═══════════ 로비 v3 · 세로 화면 ═══════════ */
+@media (orientation:portrait){
+  #ov{padding:0!important;display:block!important;overflow:hidden;
+    background:radial-gradient(ellipse 90% 45% at 50% 32%,rgba(var(--hcR),var(--hcG),var(--hcB),.32),transparent 70%),linear-gradient(180deg,#0b0d13 0%,#07080c 100%)!important}
+  #ov::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 70px),radial-gradient(ellipse at 50% 35%,transparent 40%,rgba(0,0,0,.75) 100%)}
+  #ovHero{display:none!important}
+  .menu-left{position:absolute!important;left:0;right:0;top:0;height:calc(50px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 12px 0!important;max-width:none!important;min-width:0!important;z-index:6;
+    display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;background:linear-gradient(180deg,rgba(5,6,10,.95),rgba(5,6,10,.6));border-bottom:1px solid rgba(255,255,255,.06)}
+  .game-brand{border:0!important;padding:0!important}
+  .game-sub{font-size:7px!important;letter-spacing:.38em!important;color:var(--hc)!important;margin:0!important}
+  #gameTitleBtn{font-size:16px!important;line-height:1!important;margin:2px 0 0!important;font-style:italic}
+  .nav-list{flex-direction:row!important;width:auto!important;gap:0!important;height:100%;align-items:stretch;margin-left:auto}
+  .nav-item{width:auto!important;background:none!important;border:0!important;border-radius:0!important;padding:0 9px!important;display:flex!important;align-items:center;font-size:12px!important;font-weight:800!important;color:#8e97a8!important;position:relative;box-shadow:none!important;transform:none!important}
+  .nav-item::before{display:none!important}.nav-item .nav-tag{display:none}.nav-item span{white-space:nowrap}
+  .nav-item::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:3px;background:var(--hc);transform:scaleX(0);transition:transform .2s}
+  .nav-item.active{color:#fff!important}.nav-item.active::after{transform:scaleX(1);box-shadow:0 0 12px var(--hc)}
+  .menu-profile-pill{display:none!important}
+  .menu-right{position:absolute!important;inset:0;margin:0!important;z-index:1;display:block!important;width:100vw!important;min-width:0!important}
+  .tab-pane{max-width:none!important}
+  #pane-play.tab-pane{position:absolute;left:0;right:0;width:100vw!important;box-sizing:border-box!important;top:calc(50px + env(safe-area-inset-top,0px));bottom:0;overflow-y:auto!important;overflow-x:hidden;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+    padding:0 12px calc(16px + env(safe-area-inset-bottom,0px))!important;display:flex!important;flex-direction:column;gap:10px!important}
+  #pane-play.tab-pane:not(.active){display:none!important}
+  #pane-play .pane-title,#pane-play #msg,.wep-pick-box,.wep-pick-lbl{display:none!important}
+  #pane-settings.tab-pane.active,#pane-profile.tab-pane.active{position:absolute;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top,0px));max-height:calc(100% - 80px);overflow:auto;background:rgba(12,14,20,.92)!important;border:1px solid rgba(255,255,255,.12)!important}
+  #hs{display:contents!important}
+  #pane-play>*,#hs>*{flex:none!important;box-sizing:border-box;max-width:100%}
+  .hs-strip,.hs-info,.mode-cards,#mapPickRow{width:100%!important;min-width:0!important}
+  .hs-stage{order:1;position:relative!important;height:min(58vh,520px)!important;min-height:min(58vh,520px);width:calc(100% + 24px)!important;max-width:none!important;margin:0 -12px;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden}
+  .hs-stage::before,.hs-stage::after{display:none!important}
+  #hsBg{left:-20%!important;right:-20%!important;top:18%!important;text-align:center;font-size:clamp(70px,24vw,140px)!important;opacity:.07!important;color:#fff!important;-webkit-text-stroke:0!important;white-space:nowrap}
+  .hs-floor{left:50%!important;transform:translateX(-50%);width:70%!important;bottom:8%!important}
+  .hs-name{left:16px!important;bottom:18px!important;z-index:3}
+  #hsN{font-size:clamp(34px,11vw,56px)!important;line-height:1!important;white-space:nowrap;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+  #hsRole{font-size:10px!important;letter-spacing:.3em}
+  #hsEn{font-size:10px!important;letter-spacing:.5em!important;opacity:.6}
+  .hs-hint{right:14px!important;left:auto!important;bottom:12px!important;opacity:.45}
+  .hs-strip{order:2;display:grid!important;grid-template-columns:repeat(6,1fr);gap:5px!important;padding:6px!important;overflow:visible!important;background:rgba(8,10,15,.7);border:1px solid rgba(255,255,255,.07);margin-top:-6px}
+  .hs-t{width:auto!important;height:52px!important}
+  .hs-t::before{transform:none!important;border-radius:3px}
+  .hs-t i{top:7px!important;width:24px!important;height:24px!important}.hs-t i svg{width:20px!important;height:20px!important}
+  .hs-t span{font-size:9px!important;bottom:6px!important}
+  .hs-t.on{transform:translateY(-3px)!important}
+  .mode-cards{order:3;display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}
+  .mode-btn{flex-direction:row!important;align-items:center!important;gap:10px!important;padding:0 14px!important;height:50px;border-radius:0!important;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important;border:0!important;border-left:3px solid rgba(255,255,255,.2)!important;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);box-shadow:none!important}
+  .mode-btn .mi{width:22px!important;height:22px!important;flex:none}
+  .mode-btn b{font-size:16px!important;font-style:italic;white-space:nowrap}
+  .mode-btn span{font-size:9.5px!important;opacity:.55}
+  .mode-btn.primary{grid-column:1/-1;height:64px!important;background:linear-gradient(90deg,var(--hc),rgba(var(--hcR),var(--hcG),var(--hcB),.55))!important;border-left-color:#fff!important;color:#0b0d13!important}
+  .mode-btn.primary b{font-size:24px!important;color:#0b0d13!important}
+  .mode-btn.primary span{color:#0b0d13!important;opacity:.7}
+  #mapPickRow{order:4;display:grid!important;grid-template-columns:repeat(3,1fr);gap:5px!important}
+  #mapPickRow .wep-pick-btn{height:44px!important;padding:0 8px 0 12px!important;display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;overflow:hidden;border-radius:0!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.06)!important;min-height:0!important}
+  #mapPickRow .wep-pick-btn.on{background:rgba(var(--hcR),var(--hcG),var(--hcB),.18)!important;border-color:rgba(var(--hcR),var(--hcG),var(--hcB),.6)!important}
+  #mapPickRow .mp-th{position:absolute!important;left:0;top:0;bottom:0;width:4px!important;height:auto!important;margin:0!important;border-radius:0!important}
+  #mapPickRow .wep-pick-btn b{font-size:12px!important;white-space:nowrap}
+  #mapPickRow .mp-s{font-size:8.5px!important;white-space:nowrap}
+  .hs-info{order:5;max-height:none!important;overflow:visible!important;background:linear-gradient(180deg,rgba(10,12,18,.8),rgba(10,12,18,.6));border:1px solid rgba(255,255,255,.08);border-top:2px solid var(--hc);padding:10px!important}
+  .hs-ab{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:3px!important}
+}
 </style>
 </head><body><div id="bootLd"><div class="bl-sub">TACTICAL FPS</div><div class="bl-t">택티컬 스윕 3D</div><div class="bl-ring"></div><div class="bl-bar"><div class="bl-fill" id="blFill"></div></div><div class="bl-msg" id="blMsg">불러오는 중…</div></div>
 <script>
