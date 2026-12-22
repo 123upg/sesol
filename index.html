@@ -8227,6 +8227,34 @@ function ultVolcano(p,own,src){
   }
 }
 
+/* ═══ 뇌신강림 먹구름: 범위 하늘 전체를 덮는 거대한 먹구름 (안에서 번개가 번쩍임) ═══ */
+let _scTex=null;
+function scPuffTex(){if(_scTex)return _scTex;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  for(let i=0;i<14;i++){const px=64+(Math.random()-.5)*50,py=64+(Math.random()-.5)*40,r=22+Math.random()*26,g=x.createRadialGradient(px,py,0,px,py,r);
+    g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.6,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
+  return _scTex=new THREE.CanvasTexture(c)}
+function stormCloud(x,y,z,R,dur){
+  const g=new THREE.Group(),H=y+17,puffs=[],N=Math.round(40+R*1.4);
+  const base=new THREE.Color(0x1c2133),lit=new THREE.Color(0xbfe4ff);
+  for(let i=0;i<N;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*R*1.1,sz=9+Math.random()*9;
+    const m=new THREE.SpriteMaterial({map:scPuffTex(),color:base.clone().offsetHSL(0,0,(Math.random()-.5)*.06),transparent:true,opacity:0,depthWrite:false,fog:false});
+    m.rotation=Math.random()*6.28;const s=new THREE.Sprite(m);const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r,py=H+(Math.random()-.5)*2.5+(1-r/R)*1.5;
+    s.position.set(px,py,pz);s.scale.setScalar(sz);s.raycast=()=>{};g.add(s);puffs.push({s,px,py,pz,sz,ph:Math.random()*6.28,fl:0,op:.8+Math.random()*.2})}
+  /* 구름 아래 어두운 그늘 */
+  const shade=new THREE.Mesh(uGeo('circ1',()=>new THREE.CircleGeometry(1,24)),new THREE.MeshBasicMaterial({color:0x05070d,transparent:true,opacity:0,depthWrite:false}));
+  shade.rotation.x=-Math.PI/2;shade.position.set(x,y+.05,z);shade.scale.setScalar(R*1.05);shade.raycast=()=>{};g.add(shade);
+  let flashT=.2;
+  const o=uAct({upd(dt){const t=this.age,fin=Math.min(1,t/.8),fout=Math.min(1,Math.max(0,(dur-t)/1)),k=fin*fout;
+    flashT-=dt;if(flashT<=0){flashT=.08+Math.random()*.25;const n=1+(Math.random()*3|0);for(let q=0;q<n;q++){const p=puffs[(Math.random()*puffs.length)|0];p.fl=1}
+      if(Math.random()<.35){const a=Math.random()*6.283,r=Math.random()*R;const sx=x+Math.cos(a)*r,sz=z+Math.sin(a)*r;try{vBolt({x:sx,y:H-1,z:sz},{x:sx+(Math.random()-.5)*8,y:H-2-Math.random()*3,z:sz+(Math.random()-.5)*8},0xbfe4ff,.25,.05,.25,1)}catch(_){}}}
+    puffs.forEach(p=>{p.fl=Math.max(0,p.fl-dt*5);p.s.material.opacity=p.op*k;p.s.material.color.copy(base).lerp(lit,p.fl*.85);
+      p.s.position.set(p.px+Math.cos(t*.25+p.ph)*.8,p.py+Math.sin(t*.4+p.ph)*.3,p.pz+Math.sin(t*.25+p.ph)*.8);p.s.scale.setScalar(p.sz*(.7+.3*fin));p.s.material.rotation+=dt*.03});
+    shade.material.opacity=.32*k;
+    return t<dur}});
+  uAdd(o,g);
+  return {flash:(px,pz,r)=>{puffs.forEach(p=>{if(Math.hypot(p.px-px,p.pz-pz)<(r||8))p.fl=1})}};
+}
+
 const UF=[];
 /* 0 블레이즈: 메테오 */
 UF[0]=(p,own,src)=>ultVolcano(p,own,src);
@@ -8348,15 +8376,16 @@ UF[7]=(p,own,src)=>{
   const col=0xffe14d,W={n:ULT[7].n,tc:col},x=p.tx,y=p.ty,z=p.tz,R=28,rng=uRng(p.s),DUR=4.5;
   try{SK.stormRumble({x,y,z})}catch(_){}
   const ring=uDecal(x,y,z,R,texWarn(),0xffe14d,.45,DUR+.8,THREE.AdditiveBlending);
-  eteruStorm(x,y,z,h=>{if(own)uHitArea(h.x,h.y,h.z,h.blast?7:5,h.blast?60:40,24,W,null,3)},6);
+  const CL=stormCloud(x,y,z,R,DUR+1.4);
   const strike=(sx,sz,r,dmg,big)=>{const sy=gY(sx,sz,y);
     const w=new THREE.Mesh(uGeo('pl1',()=>new THREE.PlaneGeometry(1,1)),bMat(0xfff080,.0,texWarn()));w.rotation.x=-Math.PI/2;w.position.set(sx,sy+.07,sz);w.scale.set(r*2,r*2,1);
     const pre=big?.7:.42;uFade(w,pre,u=>{w.material.opacity=.35+.6*Math.abs(Math.sin(u*(big?18:12)));const s=r*2*(1.25-.25*u);w.scale.set(s,s,1)});
-    later(pre,()=>{boltFx(U3(sx+(Math.random()-.5)*2,y+13,sz+(Math.random()-.5)*2),U3(sx,sy+.05,sz),big?0xffffff:col,true);if(big){boltFx(U3(sx+3,y+13,sz-2),U3(sx,sy+.05,sz),col,true);boltFx(U3(sx-3,y+13,sz+2),U3(sx,sy+.05,sz),0x9fb0ff,true)}
+    later(pre,()=>{try{CL.flash(sx,sz,big?14:7)}catch(_){}boltFx(U3(sx+(Math.random()-.5)*2,y+16,sz+(Math.random()-.5)*2),U3(sx,sy+.05,sz),big?0xffffff:col,true);if(big){boltFx(U3(sx+3,y+13,sz-2),U3(sx,sy+.05,sz),col,true);boltFx(U3(sx-3,y+13,sz+2),U3(sx,sy+.05,sz),0x9fb0ff,true)}
       uShock(sx,sy,sz,col,r*1.4,.35);uGlowBall(sx,sy+.8,sz,0xfff7c0,r*.8,.2);upBurst(sx,sy+.2,sz,big?80:24,big?12:7,.45,.25,.05,0xffffff,col,10,1,0);uDecal(sx,sy,sz,r*.8,texScorch(),0xffffff,.7,3);
       fxFlashLight(sx,sy+2,sz,0xfff2a0,big?26:12);uShake(sx,sz,big?3.5:1.6,big?30:14);try{big?SK.cometBoom(false,{x:sx,y:sy,z:sz}):SK.zapStart({x:sx,y:sy,z:sz})}catch(_){}
       if(own)uHitArea(sx,sy,sz,r,dmg,dmg*.6,W,null,3)})};
   for(let i=0;i<40;i++){const a=rng()*6.283,r=Math.sqrt(rng())*R*.95;const sx=x+Math.cos(a)*r,sz=z+Math.sin(a)*r;later(.5+i*.09,()=>strike(sx,sz,3.5,32,false))}
+  [[.9,.45],[1.9,.65],[2.9,.3]].forEach(([tt,rr],j)=>{const a=rng()*6.283,r=rr*R;later(tt,()=>strike(x+Math.cos(a)*r,z+Math.sin(a)*r,5,j==2?60:40,true))});
   later(.5+40*.09,()=>strike(x,z,8,70,true));
 };
 /* 8 루멘: 태양 광선 */
