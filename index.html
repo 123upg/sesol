@@ -1027,7 +1027,87 @@ html body #multiKillBanner.on{transform:translate(-50%,-50%) scale(1) skewX(-8de
 @keyframes kcBar{from{transform:scaleY(0)}}
 @keyframes kcIn{from{opacity:0;transform:translateX(-50%) skewX(-6deg) translateY(20px)}}
 @keyframes kcBlink{50%{opacity:.2}}
-</style></head><body><div id="app">
+</style><style id="bootCss">
+#bootLd{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:radial-gradient(ellipse at 50% 40%,#2a1a14 0%,#0d0f15 60%,#07080c 100%);color:#e8ecf4;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;transition:opacity .45s ease}
+#bootLd.out{opacity:0;pointer-events:none}
+#bootLd .bl-sub{font-size:11px;font-weight:900;letter-spacing:.42em;color:#ff7a2f}
+#bootLd .bl-t{font-size:clamp(30px,7vw,54px);font-weight:900;font-style:italic;letter-spacing:-.02em;text-shadow:0 4px 30px rgba(255,122,47,.35)}
+#bootLd .bl-bar{width:min(70vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+#bootLd .bl-fill{height:100%;width:3%;border-radius:3px;background:linear-gradient(90deg,#ff5a1f,#ffb347);box-shadow:0 0 14px rgba(255,140,60,.8);transition:width .35s ease}
+#bootLd .bl-msg{font-size:12px;font-weight:700;color:#9aa3b5;min-height:16px}
+#bootLd .bl-ring{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:#ff7a2f;animation:blspin .8s linear infinite}
+@keyframes blspin{to{transform:rotate(360deg)}}
+</style>
+<style id="lobby2">/* ═══ 로비 v2 (가로 화면): 스크롤 없이 한 화면 — 왼쪽 메뉴 / 영웅 목록 · 영웅 무대 · 스킬 / 아래 맵 · 모드 버튼 ═══ */
+@media (orientation:landscape) and (max-height:620px){
+  #ov{padding:calc(12px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+  .menu-left{min-width:150px;max-width:170px;gap:12px}
+  .game-sub{font-size:9px;letter-spacing:.3em}
+  #gameTitleBtn{font-size:22px!important;line-height:1.1}
+  .nav-list{gap:6px}
+  .nav-item{padding:8px 12px;font-size:13px}
+  .menu-profile-pill{margin-top:auto}
+  .menu-right{align-items:stretch;min-width:0;margin-left:12px}
+  #pane-play.tab-pane{max-width:none;height:100%;padding:10px 12px 10px;gap:6px;display:flex;flex-direction:column;overflow:hidden}
+  #pane-play.tab-pane:not(.active){display:none}
+  #pane-play .pane-title{font-size:15px;margin:0}
+  #pane-play .pane-title::after{display:none}
+  #pane-play #msg{display:none}
+  #hs{flex:1;min-height:0;margin:0;grid-template-columns:132px minmax(0,1fr) minmax(210px,250px);grid-template-areas:"strip stage info";gap:8px}
+  .hs-strip{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:46px;gap:5px;overflow-y:auto;overflow-x:hidden;padding:4px 2px;align-content:start;scroll-snap-type:none}
+  .hs-t{width:auto;height:46px}
+  .hs-t i{top:5px;width:24px;height:24px}
+  .hs-t i svg{width:20px;height:20px}
+  .hs-t span{bottom:4px;font-size:8.5px}
+  .hs-t.on{transform:scale(1.07)}
+  .hs-t:hover{transform:none}
+  .hs-stage{height:100%;min-height:0;border-radius:10px}
+  #hsN{font-size:clamp(24px,6.5vh,44px)!important;line-height:1!important;white-space:nowrap}
+  #hsRole{font-size:10px!important}
+  #hsBg{font-size:clamp(50px,18vh,110px)!important}
+  .hs-info{max-height:100%;min-height:0}
+  .hs-ab{padding:6px 8px!important}
+  .wep-pick-lbl{display:none}
+  #mapPickRow{grid-template-columns:repeat(3,1fr);gap:6px;flex:none}
+  #mapPickRow .wep-pick-btn{padding:5px 10px;min-height:0;height:38px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;overflow:hidden;position:relative}
+  #mapPickRow .mp-th{position:absolute;left:0;top:0;bottom:0;width:4px;height:auto;margin:0;border-radius:0}
+  #mapPickRow .wep-pick-btn b{font-size:12.5px;line-height:1.1;white-space:nowrap}
+  #mapPickRow .mp-s{font-size:9.5px;white-space:nowrap}
+  .mode-cards{grid-template-columns:repeat(3,1fr);gap:8px;flex:none}
+  .mode-btn{padding:8px 12px;flex-direction:row;align-items:center;gap:10px;min-height:0}
+  .mode-btn .mi{width:24px;height:24px;flex:none}
+  .mode-btn span{display:none}
+  .mode-btn b{font-size:14px}
+  .mode-btn.primary{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(var(--hcR,255),var(--hcG,122),var(--hcB,47),.35)}
+}
+/* 공통 다듬기 */
+.mode-btn{transition:transform .12s ease,filter .12s ease}
+.mode-btn:active{transform:scale(.97);filter:brightness(1.15)}
+.hs-t.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-4px;height:3px;border-radius:2px;background:var(--cc);box-shadow:0 0 10px var(--cc)}
+</style>
+</head><body><div id="bootLd"><div class="bl-sub">TACTICAL FPS</div><div class="bl-t">택티컬 스윕 3D</div><div class="bl-ring"></div><div class="bl-bar"><div class="bl-fill" id="blFill"></div></div><div class="bl-msg" id="blMsg">불러오는 중…</div></div>
+<script>
+(function(){
+  var T0=Date.now(),done=false,shown=0;
+  var steps=[
+    ['그래픽 엔진 준비 중…',function(){return !!window.THREE&&!!window.THREE.WebGLRenderer}],
+    ['게임 불러오는 중…',function(){return typeof hsModel==='function'&&typeof skill==='function'}],
+    ['맵 만드는 중…',function(){try{return typeof world!=='undefined'&&world.children.length>0}catch(e){return false}}],
+    ['영웅 모델 불러오는 중…',function(){try{return (typeof BLZ==='undefined'||BLZ.ready)&&(typeof GH==='undefined'||!GH[4]||GH[4].ready)}catch(e){return true}}],
+    ['글꼴 불러오는 중…',function(){return !document.fonts||document.fonts.status==='loaded'}],
+    ['영웅 화면 준비 중…',function(){try{return !!(HS&&HS.hero)}catch(e){return true}}]
+  ];
+  function finish(){if(done)return;done=true;var el=document.getElementById('bootLd');if(!el)return;document.getElementById('blFill').style.width='100%';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},500)},180)})})}
+  function tick(){if(done)return;var n=0,msg='';for(var i=0;i<steps.length;i++){var ok=false;try{ok=steps[i][1]()}catch(e){}if(ok)n++;else if(!msg)msg=steps[i][0]}
+    var p=Math.max(shown,Math.round(100*n/steps.length));var el=Date.now()-T0;if(p<95)p=Math.max(p,Math.min(90,Math.round(el/250)));shown=p;
+    var f=document.getElementById('blFill');if(f)f.style.width=Math.max(3,p)+'%';var m=document.getElementById('blMsg');if(m)m.textContent=msg||'거의 다 됐어요…';
+    if(n===steps.length||el>25000){finish();return}setTimeout(tick,120)}
+  setTimeout(tick,60);
+})();
+</script>
+<div id="app">
 <button type="button" id="backBtn" class="ui-panel">← 뒤로가기</button>
 <div id="hud">
   <div class="hud-top-row">
