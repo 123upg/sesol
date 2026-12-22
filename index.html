@@ -7636,7 +7636,8 @@ function heroFire(w){
     gTargets().forEach(t=>{const tx=t.x-cp.x,ty=t.y+1-cp.y,tz=t.z-cp.z,d=Math.hypot(tx,ty,tz);if(d>w.range||d<.01)return;
       const al=tx*dir.x+ty*dir.y+tz*dir.z;if(al<=0)return;if(d>7.5){if(Math.sqrt(Math.max(0,d*d-al*al))>1.7)return}else if(al/d<w.cone)return;if(!los(cp.x,cp.z,t.x,t.z,cp.y,t.y+1))return;
       heroDmg(t,w.dmg*(1-.6*Math.min(1,d/w.range)),w,true);igniteT(t.e||t.r)});
-    for(let q=0;q<3;q++){const s=4.5+Math.random()*2,j=.18;fxEmit(0,mz.x,mz.y,mz.z,dir.x*s+(Math.random()-.5)*j*s,dir.y*s+(Math.random()-.5)*j*s+.3,dir.z*s+(Math.random()-.5)*j*s,.32+Math.random()*.15,.1,.7+Math.random()*.4,.8,2.2,.9)}
+    {const now=performance.now()/1000,P=window._flP;let vx=0,vz=0;if(P&&now-P.t<.25&&now>P.t){vx=(pl.x-P.x)/(now-P.t);vz=(pl.z-P.z)/(now-P.t)}window._flP={x:pl.x,z:pl.z,t:now};window._flV={x:vx,z:vz};
+     for(let q=0;q<2;q++){const s=7+Math.random()*3,j=.14;fxEmit(0,mz.x+dir.x*.35,mz.y+dir.y*.35,mz.z+dir.z*.35,vx+dir.x*s+(Math.random()-.5)*j*s,dir.y*s+(Math.random()-.5)*j*s+.2,vz+dir.z*s+(Math.random()-.5)*j*s,.2+Math.random()*.08,.08,.38+Math.random()*.2,.4,.6,.85)}}
     shk=Math.max(shk,.5);rec=Math.max(rec,.3);const FL=flameJet(mz,dir,cp,w.range,true);
     if(heroFireN%4===0)heroSfx('flame',mz);
     if(mm&&heroFireN%3===0)mpSend({t:'shot',ep:ep(FL),w:wi});
@@ -7682,10 +7683,11 @@ function heroWhipTick(dt){
 /* 원격 플레이어 발사 이펙트 */
 function flameJet(a,dir,cp,R,own){
   RC2.set(cp,dir);RC2.far=R;const h=RC2.intersectObject(world,true)[0],L=Math.max(1,(h?h.distance:R)-(own?.6:0)),spd=48;
+  const FV=own&&window._flV||{x:0,z:0};
   for(let q=0;q<(own?5:6);q++){const s=spd*(.85+Math.random()*.3),j=.035;
-    upE(0,a.x+dir.x*.4,a.y+dir.y*.4,a.z+dir.z*.4,dir.x*s+(Math.random()-.5)*j*s,dir.y*s+(Math.random()-.5)*j*s+.4,dir.z*s+(Math.random()-.5)*j*s,L/s,.25,2.2+L*.025,0xfff2c0,0xff3a08,-1.5,0,.85)}
-  if(Math.random()<.5)upE(1,a.x+dir.x*L*.7,a.y+dir.y*L*.7+.5,a.z+dir.z*L*.7,0,1.2,0,1.2,1.2,3,0x3a2a20,0x141210,-.6,.6,.35);
-  if(h&&Math.random()<.6){const p=h.point;for(let q=0;q<3;q++)upE(0,p.x,p.y+.2,p.z,(Math.random()-.5)*4,1+Math.random()*3,(Math.random()-.5)*4,.45,.9,.2,0xffd080,0xff3000,-2,1.5,.9);fxFlashLight(p.x,p.y+.5,p.z,0xff7a20,3)}
+    upE(0,a.x+dir.x*.4,a.y+dir.y*.4,a.z+dir.z*.4,FV.x+dir.x*s+(Math.random()-.5)*j*s,dir.y*s+(Math.random()-.5)*j*s+.4,FV.z+dir.z*s+(Math.random()-.5)*j*s,L/s,.25,(own?Math.min(2.2,.5+L*.3):2.2)+L*.025,0xfff2c0,0xff3a08,-1.5,0,.85)}
+  if(!own&&Math.random()<.5)upE(1,a.x+dir.x*L*.7,a.y+dir.y*L*.7+.5,a.z+dir.z*L*.7,0,1.2,0,1.2,1.2,3,0x3a2a20,0x141210,-.6,.6,.35);
+  if(h&&Math.random()<.6&&!(own&&h.distance<3.5)){const p=h.point,k=own?Math.min(1,(h.distance-3.5)/6+.35):1;for(let q=0;q<3;q++)upE(0,p.x-dir.x*.3,p.y+.2,p.z-dir.z*.3,(Math.random()-.5)*4,1+Math.random()*3,(Math.random()-.5)*4,.45,.9*k,.2,0xffd080,0xff3000,-2,1.5,.9);fxFlashLight(p.x,p.y+.5,p.z,0xff7a20,3)}
   return L}
 function heroRemoteShot(r,d){SFX_W=d.w;try{return heroRemoteShot0(r,d)}finally{SFX_W=null}}
 function heroRemoteShot0(r,d){
@@ -8832,6 +8834,17 @@ function blzArmVM(g){
   /* 손바닥 불씨 */
   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow(),color:0xff8a2a,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}));
   gl.scale.setScalar(.09);gl.position.copy(g.userData.mz);gl.renderOrder=3;g.add(gl);g.userData.palm=gl;
+  /* 팔꿈치 잘린 부분을 가리는 코트 소매: 팔 방향 그대로 화면 밖(카메라 뒤)까지 이어짐 */
+  try{const pa=geo.attributes.position,mz=g.userData.mz,v=new THREE.Vector3();let dm=0;
+    for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);dm=Math.max(dm,v.distanceTo(mz))}
+    const c=new THREE.Vector3();let n=0;for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);if(v.distanceTo(mz)>dm-.08){c.add(v);n++}}c.divideScalar(n||1);
+    const ax=c.clone().sub(mz).normalize();let r=0;for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);if(v.distanceTo(mz)>dm-.08)r+=v.clone().sub(c).cross(ax).length()}r=r/(n||1);
+    const L=.6,sm=new THREE.MeshStandardMaterial({color:0x2b2420,roughness:.85,metalness:.05});
+    const sl=new THREE.Mesh(new THREE.CylinderGeometry(r*.98,r*1.18,L,18,1,true),sm);sl.material.side=THREE.DoubleSide;
+    sl.position.copy(c).addScaledVector(ax,L/2-.05);sl.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),ax);sl.frustumCulled=false;sl.raycast=()=>{};sl.renderOrder=2;g.add(sl);
+    const cuff=new THREE.Mesh(new THREE.TorusGeometry(r*1.0,r*.18,8,24),new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:.6,metalness:.3}));
+    cuff.position.copy(c).addScaledVector(ax,-.03);cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ax);cuff.frustumCulled=false;cuff.raycast=()=>{};cuff.renderOrder=2;g.add(cuff);
+  }catch(e){console.warn('sleeve',e)}
   return g;
 }
 
@@ -9384,8 +9397,7 @@ function spawnFireballProjectile(origin,dir,ownerId,isMine){
   grp.position.copy(origin);
 
   const vis=fxFireballBuild(grp);
-  const pLight=new THREE.PointLight(0xff7a1a,3.8,15,1.6);
-  grp.add(pLight);
+  const pLight=null;
   sc.add(grp);
 
   SX.fireballCast(origin);
@@ -9504,6 +9516,7 @@ function updateFireballs(dt){
 
     fb.pos.add(fbStepVec);
     fb.grp.position.copy(fb.pos);
+    fxFlashLight(fb.pos.x,fb.pos.y,fb.pos.z,0xff7a1a,3.8);
 
     if(fb.pos.x<2.4||fb.pos.x>ARENA_W-2.4||fb.pos.z<2.4||fb.pos.z>ARENA_D-2.4||fb.pos.y<0||fb.pos.y>WALL_H+2){
       detonateFireball(fb.pos,fb.isMine);
