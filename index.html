@@ -4810,7 +4810,7 @@ const CH=[
   {n:'그래비티',r:'중력 술사',c:0xff6bd6,k:[['운석낙하',20],['중력강타',10],['특이점',22]]},
   {n:'레일',r:'와이어 사냥꾼',c:0xff4d5e,k:[['갈고리',6],['회전날',9],['추격',22]]},
   {n:'테라',r:'대지술사',c:0xd9a05b,k:[['암벽',12],['거신권',11],['지룡',26]]},
-  {n:'볼트',r:'뇌전 술사',c:0xffe14d,k:[['전광',7],['뇌운',17],['천뢰',26]]},
+  {n:'볼트',r:'뇌전 술사',c:0xffe14d,k:[['번개 도약',8],['뇌전 구체',13],['천뢰',26]]},
   {n:'루멘',r:'빛 술사',c:0xfff176,k:[['섬광',12],['광휘',9],['스펙트럼',18]]},
   {n:'피에로',r:'교란 술사',c:0xc0ff3e,k:[['자리바꿈',12],['깜짝상자',13],['쇼타임',26]]},
   {n:'스틸러',r:'강탈 술사',c:0x5c7cfa,k:[['스킬강탈',8],['트램펄린',12],['생명흡수',24]]},
@@ -8130,6 +8130,38 @@ function gFistMesh(){
   return g;
 }
 
+/* ═══ 볼트 리워크: Q 번개 도약 · E 뇌전 구체 ═══ */
+/* 번개 도약: 조준 방향으로 최대 14m 순간이동 → 0.12초 뒤 도착 지점에 낙뢰 폭발(반경 3.6m, 30 + 둔화) */
+function vBlinkLand(x,y,z,mine){
+  later(.12,()=>{
+    vSky(x,y,z,false);vImpact(x,y,z,true,true);fxRing(x,y+.1,z,0x9fe3ff,.4,3.6,.4,'floor',.12);
+    for(let q=0;q<8;q++){const a=q/8*6.283;vBolt({x,y:y+.3,z},{x:x+Math.cos(a)*3.4,y:y+.15,z:z+Math.sin(a)*3.4},0x9fe3ff,.24,.04,.35,0)}
+    fxFlashLight(x,y+1.2,z,0x9fe3ff,10);
+    if(mine)gTargets().forEach(t=>{if(Math.hypot(t.x-x,t.z-z)<3.6&&Math.abs(t.y-y)<2.8){gZap(t,30,'번개 도약');gSlow(t,1.2,3)}});
+  });
+}
+/* 뇌전 구체: 느리게 굴러가는 번개 공(초속 9m, 3.2초). 0.3초마다 5m 안의 적 모두에게 전격 8. 벽에 닿으면 멈춤. 끝나면 폭발(반경 4m, 28) */
+function vOrb(x,y,z,dx,dy,dz,mine){
+  const g=new THREE.Group(),core=vGlow(0xffffff,1.1,1),aura=vGlow(0x7fd8ff,3.2,.75),ring=vGlow(0xffe14d,2,.35);g.add(aura);g.add(ring);g.add(core);
+  const P=new THREE.Vector3(x,y,z),V=new THREE.Vector3(dx,dy*.4,dz).normalize().multiplyScalar(9);let acc=0,stop=false;const LIFE=3.2;
+  g.position.copy(P);
+  const shell=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),new THREE.MeshBasicMaterial({color:0x9fe3ff,wireframe:true,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));g.add(shell);
+  vAdd(g,LIFE,(u,dt)=>{
+    if(!stop){const nx=P.x+V.x*dt,ny=P.y+V.y*dt,nz=P.z+V.z*dt;const gy=gnd(nx,nz,ny+.5,0);
+      if(blk(nx,nz,ny-.5,.05)){stop=true}else{P.set(nx,Math.max(gy+.9,ny),nz)}}
+    g.position.copy(P);shell.rotation.x+=dt*5;shell.rotation.y+=dt*7;
+    const pul=1+.18*Math.sin(u*90);aura.scale.setScalar(3.2*pul);core.scale.setScalar(1.1*(1+.25*Math.sin(u*130)));
+    if(Math.random()<.55){const a=Math.random()*6.283,b=Math.random()*3-1.5,r=.9+Math.random()*.8;vBolt({x:P.x,y:P.y,z:P.z},{x:P.x+Math.cos(a)*r,y:P.y+b*.5,z:P.z+Math.sin(a)*r},0x9fe3ff,.2,.03,.12,0)}
+    acc+=dt;if(acc>=.3){acc-=.3;let n=0;
+      gTargets().forEach(t=>{const d=Math.hypot(t.x-P.x,t.z-P.z);if(d<5&&Math.abs(t.y+1-P.y)<3&&n<4){n++;vBolt({x:P.x,y:P.y,z:P.z},{x:t.x,y:t.y+1.1,z:t.z},0xbfefff,.3,.06,.22,1);if(mine)gZap(t,8,'뇌전 구체')}});
+      if(!mine&&Math.hypot(pl.x-P.x,pl.z-P.z)<5)vBolt({x:P.x,y:P.y,z:P.z},{x:pl.x,y:pl.y+1.1,z:pl.z},0xbfefff,.3,.06,.22,1);
+      if(n)fxFlashLight(P.x,P.y,P.z,0x9fe3ff,5)}
+    if(u>=.995&&!g.userData.boom){g.userData.boom=1;const bx=P.x,by=P.y,bz=P.z;vImpact(bx,gnd(bx,bz,by,0),bz,true);fxShell(bx,by,bz,0x9fe3ff,.6,4,.3,.35);
+      if(mine)gTargets().forEach(t=>{if(Math.hypot(t.x-bx,t.z-bz)<4&&Math.abs(t.y+1-by)<3)gZap(t,28,'뇌전 구체')})}
+  });
+  try{SK.zapStart({x,y,z})}catch(_){}
+}
+
 const UF=[];
 /* 0 블레이즈: 메테오 */
 UF[0]=(p,own,src)=>ultInferno(p,own,src);
@@ -9002,6 +9034,7 @@ function ghAttach(ch,cls){
 {const prev=mkCharHero;mkCharHero=function(c,cls){const ch=prev(c,cls);const k=(((cls|0)%12)+12)%12;const st=GH[k];if(!st||!st.ready||ch.g.userData.blz)return ch;
   try{return ghAttach(ch,k)}catch(e){console.warn('glb attach',k,e);ch.rig.traverse(o=>{if(o.isMesh)o.visible=true});return ch}}}
 if(typeof GRAVITY_GLB_B64!=='undefined')ghLoad(4,GRAVITY_GLB_B64,{keepGun:false,staff:true,matte:.7});
+if(typeof LUMEN_GLB_B64!=='undefined')ghLoad(8,LUMEN_GLB_B64,{keepGun:true,matte:.6});
 {let n=0;const iv=setInterval(()=>{n++;if(n>40)clearInterval(iv);try{for(const k in GH){const st=GH[k];if(st.ready&&HS&&HS.hero&&HS.i===+k&&!HS.hero.g.userData.blz){hsModel(+k);clearInterval(iv)}}}catch(_){}},500)}
 
 function syncWeaponModel(){
@@ -9901,6 +9934,8 @@ const BSK={
     later(.65,()=>{if(segD(pl.x,pl.z,ax,az,bx,bz)<1.8){botHurt(e,24);bu.tdb=Math.max(bu.tdb||0,1)}});return true},
   '전광':(e,d)=>{if(d>14)return false;const ax=e.x,az=e.z;const r=bDash(e,pl.x+(pl.x-e.x)/d*3,pl.z+(pl.z-e.z)/d*3,12);try{boltFx(new THREE.Vector3(ax,(e.y||0)+1.2,az),bPos(e),0xffe14d,false)}catch(_){}
     if(segD(pl.x,pl.z,ax,az,e.x,e.z)<1.6)botHurt(e,22);return true},
+  '번개 도약':(e,d)=>BSK['전광'](e,d),
+  '뇌전 구체':(e,d)=>{if(d>24)return false;bProj(e,{spd:9,dmg:22,R:3.5,size:.35,col:0x9fe3ff,life:3});return true},
   '뇌운':(e,d)=>{if(d>35)return false;const t=bLead(e,30);const ok=eteruStorm(t.x,pl.y,t.z,h=>{const R=STORM_R[h.i]||2;if(Math.hypot(pl.x-h.x,pl.z-h.z)<R&&Math.abs(pl.y-h.y)<3){botHurt(e,[12,10,15][h.i]||10,h.x,h.z);bu.tdb=Math.max(bu.tdb||0,.9)}});if(!ok)for(let k=0;k<3;k++)later(k*.85,()=>{const t2=bLead(e,30);bZone(e,t2.x,t2.z,2.2,.55,12,0xffe14d,{bolt:1,pillar:false})});return true},
   '천뢰':(e,d)=>{if(d>40)return false;const t=bLead(e,25);bZone(e,t.x,t.z,2.4,.8,32,0xffe14d,{bolt:1,pillar:false});return true},
   '섬광':(e,d)=>{if(d>22)return false;bBeam(e,.55,8,0xfff1a0,()=>{try{fxFlash(['rgba(255,255,255,.9)','rgba(255,250,220,.95)'],1)}catch(_){}});return true},
@@ -11856,6 +11891,8 @@ function handleMsg(fromId,d){
       else if(d.k==='fist'&&Array.isArray(d.p))gFist(+d.p[0],+d.p[1],+d.p[2],+d.y||0,false);
       else if(d.k==='drake'&&Array.isArray(d.p)&&Array.isArray(d.d))gDrake(+d.p[0],+d.p[1],+d.p[2],+d.d[0],+d.d[1],+d.l||12,false);
       else if(d.k==='vdash'&&Array.isArray(d.a)&&Array.isArray(d.b))gVDash(+d.a[0],+d.a[1],+d.a[2],+d.b[0],+d.b[1],+d.b[2]);
+      else if(d.k==='vblink'&&Array.isArray(d.a)&&Array.isArray(d.b)){gVDash(+d.a[0],+d.a[1],+d.a[2],+d.b[0],+d.a[1],+d.b[2]);vBlinkLand(+d.b[0],+d.b[1],+d.b[2],false)}
+       else if(d.k==='vorb'&&Array.isArray(d.p)&&Array.isArray(d.d))vOrb(+d.p[0],+d.p[1],+d.p[2],+d.d[0],+d.d[1],+d.d[2],false);
       else if(d.k==='cloud'&&Array.isArray(d.p))gCloud(+d.p[0],+d.p[1],+d.p[2],+d.l||4.5,false);
       else if(d.k==='angel'&&Array.isArray(d.p))angelBurst(+d.p[0],+d.p[1],+d.p[2]);
       else if(d.k==='mark'&&Array.isArray(d.a)){for(let q=0;q+2<d.a.length&&q<18;q+=3)vRune(+d.a[q],+d.a[q+1],+d.a[q+2],2.6,+d.l||.8,0x9fe3ff)}
@@ -12809,12 +12846,12 @@ function gDebris0(x,y,z,n,spd,life){
 
 /* ── 테라: 거신권 — 룬이 깔리고 0.7초 뒤, 지면을 뚫고 거대한 바위 주먹이 솟구쳐 후려친다 ── */
 function gFist(x,y,z,yaw,mine){
-  const R=5.0,COL=0xd9a05b,T=.7,M=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
+  const R=7.5,COL=0xd9a05b,T=.7,M=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
   vRune(x,y,z,R,T+.1,COL);
   SK.fistCharge({x,y,z});
   for(let q=0;q<10;q++)setTimeout(()=>{if(st==1)fxEmit(4,x+(Math.random()-.5)*R*1.6,y+.1,z+(Math.random()-.5)*R*1.6,(Math.random()-.5),1.2,(Math.random()-.5),.5,.4,1,.5,1.5,.6)},q*60);
   const g=gFistMesh();
-  g.position.set(x,y-6.2,z);g.rotation.y=yaw+Math.PI;g.scale.setScalar(1.5);
+  g.position.set(x,y-6.2,z);g.rotation.y=yaw+Math.PI;g.scale.setScalar(2.1);
   const baseY=y-6.2;
   vAdd(g,1.5,u=>{
     const t=u*1.5;let h;
@@ -13603,7 +13640,7 @@ function aBarrage(){
 function skill(i){const c0=cd[i];POP_MUTE=1;POP_LAST='';try{skill0(i)}finally{POP_MUTE=0}if(c0<=0&&cd[i]<=0&&POP_LAST)pop(POP_LAST)}
 function skill0(i){
   if(st!=1||pl.dead||pl.stun>0||cd[i]>0||(mm&&matchState.phase==='intermission'))return;
-  const k=CH[ch].k[i][0],d={돌진:6,아드레날린:16,염구:10,응급치료:17,가호:25,수면제:22,점멸:11,은신:24,폭주:28,되감기:14,시간조작:14,제로아워:28,갈고리:6,회전날:9,추격:22,암벽:12,거신권:11,지룡:26,전광:7,뇌운:17,천뢰:26,섬광:12,광휘:9,스펙트럼:18,자리바꿈:12,깜짝상자:13,쇼타임:26,스킬강탈:8,트램펄린:12,생명흡수:24,운석낙하:20,중력강타:10,특이점:22,별똥별:11,성검강림:15,유성탄막:26}[k]||10;
+  const k=CH[ch].k[i][0],d={돌진:6,아드레날린:16,염구:10,응급치료:17,가호:25,수면제:22,점멸:11,은신:24,폭주:28,되감기:14,시간조작:14,제로아워:28,갈고리:6,회전날:9,추격:22,암벽:12,거신권:11,지룡:26,'번개 도약':8,'뇌전 구체':13,전광:7,뇌운:17,천뢰:26,섬광:12,광휘:9,스펙트럼:18,자리바꿈:12,깜짝상자:13,쇼타임:26,스킬강탈:8,트램펄린:12,생명흡수:24,운석낙하:20,중력강타:10,특이점:22,별똥별:11,성검강림:15,유성탄막:26}[k]||10;
   cd[i]=d;SX.ready(i);SK.cast(k);try{skillCastFx()}catch(_){}
   if(k=='돌진'){const _ox=pl.x,_oy=pl.y,_oz=pl.z;bu.dash=.22;const sy=Math.sin(pl.yaw),cy=Math.cos(pl.yaw);for(let s=0;s<6;s++){const nx=pl.x-sy*.85,nz=pl.z-cy*.85;if(!blk(nx,nz,pl.y)){pl.x=nx;pl.z=nz}else break}fxDash(_ox,_oy,_oz,pl.yaw,true);if(mm)mpSend({t:'fx',k:'dash',a:[+_ox.toFixed(2),+_oy.toFixed(2),+_oz.toFixed(2)],y:+pl.yaw.toFixed(3)});pop('돌진!')}
   else if(k=='아드레날린'){bu.spd=bu.rof=5;pop('아드레날린! (이속·연사 상승)')}
@@ -13779,6 +13816,21 @@ function skill0(i){
     fxFlash(['rgba(200,240,255,.3)','rgba(110,190,255,.7)'],.7);fxFovKick=Math.max(fxFovKick,24);shk=Math.max(shk,4);
     if(mm)mpSend({t:'fx',k:'vdash',a:[+ox.toFixed(2),+oy.toFixed(2),+oz.toFixed(2)],b:[+ex.toFixed(2),+oy.toFixed(2),+ez.toFixed(2)]});
     if(hit){cd[i]=Math.max(0,cd[i]-2);pop('전광! '+hit+'명 감전 · 쿨타임 -2초')}else pop('전광! (적을 관통하면 쿨타임 -2초)')}
+  else if(k=='번개 도약'){
+    const ox=pl.x,oy=pl.y,oz=pl.z,sn=Math.sin(pl.yaw),cs=Math.cos(pl.yaw);
+    for(let s=0;s<35;s++){const nx=pl.x-sn*.4,nz=pl.z-cs*.4;if(!blk(nx,nz,pl.y)){pl.x=nx;pl.z=nz}else break}
+    if(Math.hypot(pl.x-ox,pl.z-oz)<2){pl.x=ox;pl.z=oz;cd[i]=0;pop('번개 도약: 앞이 막혀 있어요');return}
+    const ex=pl.x,ez=pl.z,ey=gnd(ex,ez,pl.y+1.5,0);
+    gVDash(ox,oy,oz,ex,oy,ez);vBlinkLand(ex,ey,ez,true);
+    bu.inv=Math.max(bu.inv||0,.25);fxFlash(['rgba(200,240,255,.3)','rgba(110,190,255,.7)'],.6);fxFovKick=Math.max(fxFovKick,22);shk=Math.max(shk,3);
+    if(mm)mpSend({t:'fx',k:'vblink',a:[+ox.toFixed(2),+oy.toFixed(2),+oz.toFixed(2)],b:[+ex.toFixed(2),+ey.toFixed(2),+ez.toFixed(2)]});
+    pop('번개 도약!')}
+  else if(k=='뇌전 구체'){
+    const cp=Math.cos(pl.pit),dx=-Math.sin(pl.yaw)*cp,dy=Math.sin(pl.pit),dz=-Math.cos(pl.yaw)*cp;
+    const x=pl.x+dx*1.2,y=pl.y+1.3,z=pl.z+dz*1.2;
+    vOrb(x,y,z,dx,dy,dz,true);
+    if(mm)mpSend({t:'fx',k:'vorb',p:[+x.toFixed(2),+y.toFixed(2),+z.toFixed(2)],d:[+dx.toFixed(3),+dy.toFixed(3),+dz.toFixed(3)]});
+    pop('뇌전 구체!')}
   else if(k=='뇌운'){
     const P=aimPoint(22);
     gCloud(P.x,P.y,P.z,4.5,true);
@@ -13910,8 +13962,8 @@ if(chs){
    ['시간을 되감고 늦추는 시간 술사.',['잠시 후 위치와 HP를 과거로 되돌립니다. 완료 시 HP +25, 탄창 전부 회복.','반경 12m의 적을 1.5초간 둔화시킵니다.','다른 스킬 쿨타임을 60% 줄이고 4초간 가속합니다.']],
    ['중력으로 전장을 짓누르는 술사.',['2.5초 뒤 조준 지점에 운석(피해 34)을 떨어뜨리고 2.5초간 둔화시킵니다.','높이 떠올랐다가 내려찍어 강타합니다.','3초간 적을 빨아들인 뒤 폭발합니다.']],
    ['와이어로 날아다니며 베는 사냥꾼.',['갈고리를 걸어 빠르게 이동합니다.','회전날을 던집니다. 돌아올 때 회수하면 쿨타임 -3초.','와이어로 대상에게 돌진해 베어버립니다.']],
-   ['대지를 부려 막고 부수는 대지술사.',['7초간 이동과 총알을 막는 암벽을 세웁니다.','0.7초 뒤 바위 주먹이 솟아 피해 30과 0.5초 기절, 둔화(반경 3.2m).','바위 용이 최대 40m를 돌진하며 경로의 적에게 피해 24와 둔화.']],
-   ['번개처럼 빠르고 강한 뇌전 술사.',['12m 번개 돌진. 경로의 적에게 피해 22, 적중 시 쿨타임 -2초.','4.5초간 구름이 낙뢰를 연달아 내리꽂습니다(적 우선 조준).','0.8초 뒤 가까운 적 최대 4명에게 낙뢰 32, 주변에 연쇄 10.']],
+   ['대지를 부려 막고 부수는 대지술사.',['7초간 이동과 총알을 막는 암벽을 세웁니다.','0.7초 뒤 바위 주먹이 솟아 피해 30과 0.5초 기절, 둔화(반경 7.5m).','바위 용이 최대 40m를 돌진하며 경로의 적에게 피해 24와 둔화.']],
+   ['번개처럼 빠르고 강한 뇌전 술사.',['조준 방향으로 최대 14m 번개가 되어 순간이동. 도착 지점에 낙뢰 폭발(반경 3.6m, 피해 30 + 둔화).','번개 공을 굴려 보냄(초속 9m, 3.2초). 0.3초마다 5m 안의 적 최대 4명에게 전격 8, 끝나면 폭발 28(반경 4m). 벽에 닿으면 멈춤.','0.8초 뒤 가까운 적 최대 4명에게 낙뢰 32, 주변에 연쇄 10.']],
    ['빛으로 눈을 멀게 하고 폭발시키는 술사.',['좁은 광선. 맞은 적은 1초간 실명(화면이 하얗게).','빛 구체를 발사해 반경 4.2m에 피해 32.','1초간 모든 공격을 반사합니다.']],
    ['상대를 놀리고 교란하는 장난꾸러기.',['조준한 적과 위치 교환, 0.85초 뒤 내가 있던 자리가 폭발(22).','적을 따라가는 상자. 반경 5m 폭발 20과 랜덤 장난(조작 반전 · 화면 뒤집기 · 발사 · 무장해제 · 탄창 비우기).','무지개 광선. 광선 주변 5m의 적은 조작 반전 3초, 화면 뒤집기 1.5초, 폭죽 3연타(24).']],
    ['스킬과 체력을 뺏는 강탈 술사.',['피해 22. 상대 스킬 쿨타임 +8초, 내 다른 스킬 쿨타임 -3초.','밟으면 공중으로 발사되는 발판 설치(15초, 최대 2개). 적도 날아갑니다.','조준한 적에게 피해 22를 주고 그만큼 내 HP를 회복, 방어막 +10.']],
