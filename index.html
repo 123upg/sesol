@@ -1039,52 +1039,119 @@ html body #multiKillBanner.on{transform:translate(-50%,-50%) scale(1) skewX(-8de
 #bootLd .bl-ring{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:#ff7a2f;animation:blspin .8s linear infinite}
 @keyframes blspin{to{transform:rotate(360deg)}}
 </style>
-<style id="lobby2">/* ═══ 로비 v2 (가로 화면): 스크롤 없이 한 화면 — 왼쪽 메뉴 / 영웅 목록 · 영웅 무대 · 스킬 / 아래 맵 · 모드 버튼 ═══ */
-@media (orientation:landscape) and (max-height:620px){
-  #ov{padding:calc(12px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
-  .menu-left{min-width:150px;max-width:170px;gap:12px}
-  .game-sub{font-size:9px;letter-spacing:.3em}
-  #gameTitleBtn{font-size:22px!important;line-height:1.1}
-  .nav-list{gap:6px}
-  .nav-item{padding:8px 12px;font-size:13px}
-  .menu-profile-pill{margin-top:auto}
-  .menu-right{align-items:stretch;min-width:0;margin-left:12px}
-  #pane-play.tab-pane{max-width:none;height:100%;padding:10px 12px 10px;gap:6px;display:flex;flex-direction:column;overflow:hidden}
-  #pane-play.tab-pane:not(.active){display:none}
-  #pane-play .pane-title{font-size:15px;margin:0}
-  #pane-play .pane-title::after{display:none}
-  #pane-play #msg{display:none}
-  #hs{flex:1;min-height:0;margin:0;grid-template-columns:132px minmax(0,1fr) minmax(210px,250px);grid-template-areas:"strip stage info";gap:8px}
-  .hs-strip{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:46px;gap:5px;overflow-y:auto;overflow-x:hidden;padding:4px 2px;align-content:start;scroll-snap-type:none}
-  .hs-t{width:auto;height:46px}
-  .hs-t i{top:5px;width:24px;height:24px}
-  .hs-t i svg{width:20px;height:20px}
-  .hs-t span{bottom:4px;font-size:8.5px}
-  .hs-t.on{transform:scale(1.07)}
-  .hs-t:hover{transform:none}
-  .hs-stage{height:100%;min-height:0;border-radius:10px}
-  #hsN{font-size:clamp(24px,6.5vh,44px)!important;line-height:1!important;white-space:nowrap}
-  #hsRole{font-size:10px!important}
-  #hsBg{font-size:clamp(50px,18vh,110px)!important}
-  .hs-info{max-height:100%;min-height:0}
-  .hs-ab{padding:6px 8px!important}
-  .wep-pick-lbl{display:none}
-  #mapPickRow{grid-template-columns:repeat(3,1fr);gap:6px;flex:none}
-  #mapPickRow .wep-pick-btn{padding:5px 10px;min-height:0;height:38px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;overflow:hidden;position:relative}
-  #mapPickRow .mp-th{position:absolute;left:0;top:0;bottom:0;width:4px;height:auto;margin:0;border-radius:0}
-  #mapPickRow .wep-pick-btn b{font-size:12.5px;line-height:1.1;white-space:nowrap}
-  #mapPickRow .mp-s{font-size:9.5px;white-space:nowrap}
-  .mode-cards{grid-template-columns:repeat(3,1fr);gap:8px;flex:none}
-  .mode-btn{padding:8px 12px;flex-direction:row;align-items:center;gap:10px;min-height:0}
-  .mode-btn .mi{width:24px;height:24px;flex:none}
-  .mode-btn span{display:none}
-  .mode-btn b{font-size:14px}
-  .mode-btn.primary{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(var(--hcR,255),var(--hcG,122),var(--hcB,47),.35)}
+<style id="lobby2">/* ═══════════ 로비 v3 · AAA 영웅 슈터 메인 화면 (가로) ═══════════
+   상단 바: 로고 · 탭 · 플레이어 카드
+   배경: 영웅이 화면 가운데 크게 선 무대 (색 조명 · 빛줄기 · 비네트)
+   왼쪽: 게임 모드(큰 버튼) + 전장 선택 / 오른쪽: 영웅 정보 / 아래: 영웅 로스터 */
+@media (orientation:landscape){
+  #ov{padding:0!important;display:block!important;overflow:hidden;
+    background:radial-gradient(ellipse 55% 75% at 50% 62%,rgba(var(--hcR),var(--hcG),var(--hcB),.30),transparent 70%),
+      linear-gradient(180deg,#0b0d13 0%,#07080c 100%)!important;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+  #ov::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 90px),
+      linear-gradient(115deg,transparent 30%,rgba(var(--hcR),var(--hcG),var(--hcB),.12) 45%,transparent 55%),
+      radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.78) 100%)}
+  #ovStripe{z-index:6!important}
+  #ovHero{display:none!important}
+
+  /* ── 상단 바 ── */
+  .menu-left{position:absolute!important;left:0;right:0;top:0;height:52px;max-width:none!important;min-width:0!important;z-index:6;
+    display:flex!important;flex-direction:row!important;align-items:center!important;gap:22px!important;
+    padding:0 calc(18px + env(safe-area-inset-right,0px)) 0 calc(18px + env(safe-area-inset-left,0px));
+    background:linear-gradient(180deg,rgba(5,6,10,.92),rgba(5,6,10,.55) 70%,transparent);border-bottom:1px solid rgba(255,255,255,.06)}
+  .game-brand{border:0!important;padding:0!important;display:flex;flex-direction:column;justify-content:center}
+  .game-sub{font-size:8px!important;letter-spacing:.42em!important;color:var(--hc)!important;margin:0!important}
+  #gameTitleBtn{font-size:19px!important;line-height:1!important;margin:2px 0 0!important;letter-spacing:-.01em;font-style:italic}
+  .nav-list{flex-direction:row!important;width:auto!important;gap:2px!important;height:100%;align-items:stretch}
+  .nav-item{width:auto!important;background:none!important;border:0!important;border-radius:0!important;padding:0 16px!important;display:flex!important;align-items:center;
+    font-size:13px!important;font-weight:800!important;letter-spacing:.06em;color:#8e97a8!important;position:relative;box-shadow:none!important;transform:none!important}
+  .nav-item .nav-tag{display:none}
+  .nav-item::before{display:none!important}
+  .nav-item span{white-space:nowrap}
+  .nav-item::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:var(--hc);transform:scaleX(0);transition:transform .2s}
+  .nav-item.active{color:#fff!important}
+  .nav-item.active::after{transform:scaleX(1);box-shadow:0 0 12px var(--hc)}
+  .menu-profile-pill{margin:0 0 0 auto!important;background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.12)!important;
+    border-radius:4px!important;padding:6px 14px 6px 8px!important;gap:10px!important;font-size:13px!important;clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px)}
+  .menu-profile-pill::before{content:"LV";font:900 10px/1 system-ui;color:#0b0d13;background:var(--hc);padding:5px 5px;border-radius:3px;order:-1}
+  #profDot{display:none}
+
+  /* ── 탭 영역 전체 화면 ── */
+  .menu-right{position:absolute!important;inset:0;margin:0!important;z-index:1;display:block!important}
+  .tab-pane{max-width:none!important}
+  #pane-play.tab-pane{position:absolute;inset:0;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;overflow:visible!important}
+  #pane-play.tab-pane:not(.active){display:none!important}
+  #pane-play .pane-title,#pane-play #msg{display:none!important}
+  #pane-settings.tab-pane.active,#pane-profile.tab-pane.active{position:absolute;left:50%;top:calc(50% + 24px);transform:translate(-50%,-50%);width:min(520px,80vw);max-height:calc(100% - 80px);overflow:auto;
+    background:rgba(12,14,20,.9)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+
+  /* ── 영웅 무대 (배경) ── */
+  #hs{position:absolute!important;inset:0;display:block!important;margin:0!important}
+  .hs-stage{position:absolute!important;left:24%;right:24%;top:40px;bottom:clamp(50px,15vh,74px);height:auto!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+  .hs-stage::before,.hs-stage::after{display:none!important}
+  .hs-floor{left:50%!important;transform:translateX(-50%);width:60%!important;bottom:20%!important}
+  #hsBg{position:absolute!important;left:-30%!important;right:-30%!important;top:12%!important;text-align:center;font-size:clamp(70px,24vh,190px)!important;opacity:.07!important;-webkit-text-stroke:0!important;color:#fff!important;z-index:0;white-space:nowrap}
+  .hs-name{left:auto!important;right:auto!important;bottom:auto!important;top:64px;position:fixed!important;left:calc(24% + 10px)!important;z-index:3;display:flex;flex-direction:column;align-items:flex-start}
+  #hsRole{font-size:10px!important;letter-spacing:.3em;padding:3px 8px!important}
+  #hsN{font-size:clamp(28px,8.5vh,62px)!important;line-height:1!important;white-space:nowrap;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+  #hsEn{font-size:10px!important;letter-spacing:.5em!important;opacity:.6}
+  .hs-hint{display:none!important}
+
+  /* ── 오른쪽: 영웅 정보 ── */
+  .hs-info{position:fixed!important;right:calc(16px + env(safe-area-inset-right,0px));top:62px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:22%;min-width:200px;max-height:none!important;z-index:3;
+    background:linear-gradient(180deg,rgba(10,12,18,.82),rgba(10,12,18,.62));border:1px solid rgba(255,255,255,.08);border-top:2px solid var(--hc);padding:10px!important;overflow:auto;gap:6px!important}
+  .hs-tag{font-size:11.5px!important;border-left-color:var(--hc)!important}
+  .hs-ab{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:3px!important;padding:6px 8px!important}
+
+  /* ── 아래: 영웅 로스터 ── */
+  .hs-strip{position:fixed!important;left:24%;right:24%;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:3;display:grid!important;grid-template-columns:repeat(12,1fr);gap:4px!important;padding:6px!important;overflow:visible!important;
+    background:linear-gradient(180deg,rgba(8,10,15,.4),rgba(8,10,15,.85));border:1px solid rgba(255,255,255,.07)}
+  .hs-t{width:auto!important;height:clamp(38px,11vh,56px)!important}
+  .hs-t::before{transform:none!important;border-radius:3px}
+  .hs-t i{top:12%!important;width:22px!important;height:22px!important}
+  .hs-t i svg{width:18px!important;height:18px!important}
+  .hs-t span{font-size:clamp(7px,1.9vh,9.5px)!important;bottom:8%!important}
+  .hs-t.on{transform:translateY(-4px)!important}
+  .hs-t:hover{transform:translateY(-2px)}
+
+  /* ── 왼쪽: 게임 모드 · 전장 ── */
+  .mode-cards{position:fixed!important;left:calc(16px + env(safe-area-inset-left,0px));top:62px;width:calc(24% - 26px);z-index:3;display:flex!important;flex-direction:column;gap:6px!important}
+  .mode-cards::before{content:"게임 모드";font:900 10px/1 system-ui;letter-spacing:.3em;color:#8e97a8;margin:0 0 2px 2px}
+  .mode-btn{flex-direction:row!important;align-items:center!important;gap:10px!important;padding:0 14px!important;height:clamp(40px,12vh,60px);border-radius:0!important;
+    background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.015))!important;border:0!important;border-left:3px solid rgba(255,255,255,.2)!important;
+    clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);box-shadow:none!important}
+  .mode-btn .mi{width:22px!important;height:22px!important;flex:none;opacity:.85}
+  .mode-btn b{font-size:clamp(13px,4vh,18px)!important;font-style:italic;letter-spacing:.02em;white-space:nowrap}
+  .mode-btn>div{min-width:0}
+  .mode-btn span{display:block!important;font-size:9.5px!important;opacity:.55}
+  .mode-btn.primary{background:linear-gradient(90deg,var(--hc),rgba(var(--hcR),var(--hcG),var(--hcB),.55))!important;border-left-color:#fff!important;color:#0b0d13!important;
+    height:clamp(52px,16vh,78px)!important}
+  .mode-btn.primary b{font-size:clamp(17px,5.5vh,26px)!important;color:#0b0d13!important}
+  .mode-btn.primary span{color:#0b0d13!important;opacity:.7}
+  .mode-btn:not(.primary):hover{background:linear-gradient(90deg,rgba(255,255,255,.14),rgba(255,255,255,.03))!important}
+  .wep-pick-box{display:none!important}
+  .wep-pick-lbl{display:none!important}
+  #mapPickRow{position:fixed!important;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(24% - 26px);z-index:3;display:flex!important;flex-direction:column;gap:4px!important}
+  #mapPickRow::before{content:"전장";font:900 10px/1 system-ui;letter-spacing:.3em;color:#8e97a8;margin:0 0 2px 2px}
+  #mapPickRow .wep-pick-btn{height:clamp(28px,8vh,40px)!important;padding:0 10px 0 14px!important;display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;overflow:hidden;
+    border-radius:0!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.06)!important;min-height:0!important}
+  #mapPickRow .wep-pick-btn.on{background:rgba(var(--hcR),var(--hcG),var(--hcB),.18)!important;border-color:rgba(var(--hcR),var(--hcG),var(--hcB),.6)!important}
+  #mapPickRow .mp-th{position:absolute!important;left:0;top:0;bottom:0;width:5px!important;height:auto!important;margin:0!important;border-radius:0!important}
+  #mapPickRow .wep-pick-btn b{font-size:clamp(10.5px,3vh,13px)!important;white-space:nowrap}
+  #mapPickRow .mp-s{font-size:9px!important;white-space:nowrap}
+  #mapPickRow .wep-pick-btn:nth-child(n){display:flex!important}
 }
-/* 공통 다듬기 */
-.mode-btn{transition:transform .12s ease,filter .12s ease}
-.mode-btn:active{transform:scale(.97);filter:brightness(1.15)}
-.hs-t.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-4px;height:3px;border-radius:2px;background:var(--cc);box-shadow:0 0 10px var(--cc)}
+/* 낮은 화면(폰 가로)에서는 모드 설명 숨김 */
+@media (orientation:landscape) and (max-height:430px){
+  .mode-btn span{display:none!important}
+  #mapPickRow .mp-s{display:none!important}
+  .mode-btn{height:34px!important}
+  .mode-btn.primary{height:46px!important}
+  .mode-btn.primary b{font-size:19px!important}
+  .mode-btn b{font-size:14px!important}
+  #mapPickRow .wep-pick-btn{height:26px!important}
+  .mode-cards{gap:5px!important}
+}
 </style>
 </head><body><div id="bootLd"><div class="bl-sub">TACTICAL FPS</div><div class="bl-t">택티컬 스윕 3D</div><div class="bl-ring"></div><div class="bl-bar"><div class="bl-fill" id="blFill"></div></div><div class="bl-msg" id="blMsg">불러오는 중…</div></div>
 <script>
