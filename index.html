@@ -1039,178 +1039,151 @@ html body #multiKillBanner.on{transform:translate(-50%,-50%) scale(1) skewX(-8de
 #bootLd .bl-ring{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:#ff7a2f;animation:blspin .8s linear infinite}
 @keyframes blspin{to{transform:rotate(360deg)}}
 </style>
-<style id="lobby2">/* ═══════════ 로비 v3 · AAA 영웅 슈터 메인 화면 (가로) ═══════════
-   상단 바: 로고 · 탭 · 플레이어 카드
-   배경: 영웅이 화면 가운데 크게 선 무대 (색 조명 · 빛줄기 · 비네트)
-   왼쪽: 게임 모드(큰 버튼) + 전장 선택 / 오른쪽: 영웅 정보 / 아래: 영웅 로스터 */
-@media (orientation:landscape){
-  #ov{padding:0!important;display:block!important;overflow:hidden;
-    background:radial-gradient(ellipse 55% 75% at 50% 62%,rgba(var(--hcR),var(--hcG),var(--hcB),.30),transparent 70%),
-      linear-gradient(180deg,#0b0d13 0%,#07080c 100%)!important;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
-  #ov::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
-    background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 90px),
-      linear-gradient(115deg,transparent 30%,rgba(var(--hcR),var(--hcG),var(--hcB),.12) 45%,transparent 55%),
-      radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.78) 100%)}
-  #ovStripe{z-index:6!important}
-  #ovHero{display:none!important}
+<style id="lobby2">/* ═══════════ 로비 v4 · 단계별 화면 (홈 → 모드 → 영웅 → 맵) ═══════════ */
+#ov{padding:0!important;display:block!important;overflow:hidden;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  background:radial-gradient(ellipse 60% 80% at 68% 55%,rgba(var(--hcR),var(--hcG),var(--hcB),.28),transparent 70%),linear-gradient(180deg,#0b0d13,#06070b)!important}
+#ov::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.022) 0 2px,transparent 2px 90px),linear-gradient(115deg,transparent 35%,rgba(var(--hcR),var(--hcG),var(--hcB),.10) 48%,transparent 58%),radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.8) 100%)}
+#ovHero,.menu-left,#pane-play{display:none!important}
+.menu-right{position:absolute!important;inset:0;z-index:30;display:none!important;align-items:center;justify-content:center;background:rgba(3,4,8,.6)}
+body.fl-modal .menu-right{display:flex!important}
+.menu-right .tab-pane.active{display:flex!important;position:relative;width:min(560px,92vw);max-height:86vh;overflow:auto;background:rgba(12,14,20,.96)!important;border:1px solid rgba(255,255,255,.12)!important;border-top:2px solid var(--hc)!important;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.fl-x{position:absolute;right:10px;top:8px;width:34px;height:34px;border:0;background:rgba(255,255,255,.06);color:#fff;font-size:18px;cursor:pointer;z-index:2}
+#flow{position:absolute;inset:0;z-index:2;color:#eef1f7}
+.fl-scr{position:absolute;inset:0;display:none;padding:calc(14px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px));box-sizing:border-box}
+.fl-scr.on{display:block;animation:flIn .28s ease}
+@keyframes flIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.fl-top{display:flex;align-items:center;gap:14px;height:44px;position:relative;z-index:3}
+.fl-logo{display:flex;flex-direction:column;line-height:1}
+.fl-logo small{font:900 8px/1 system-ui;letter-spacing:.42em;color:var(--hc)}
+.fl-logo b{font:900 italic 20px/1.1 system-ui;letter-spacing:-.01em;margin-top:3px}
+.fl-card{margin-left:auto;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);clip-path:polygon(9px 0,100% 0,100% 100%,0 100%,0 9px)}
+.fl-card i{width:30px;height:30px;display:grid;place-items:center;font:900 11px/1 system-ui;color:#0b0d13;background:var(--hc);font-style:normal}
+.fl-card b{font-size:13px}.fl-card span{display:block;font-size:9px;color:#8e97a8;letter-spacing:.12em}
+.fl-back{display:flex;align-items:center;gap:8px;border:0;background:none;color:#cdd3de;font:800 13px/1 system-ui;cursor:pointer;padding:6px 10px 6px 0}
+.fl-back::before{content:"";width:22px;height:22px;border:1px solid rgba(255,255,255,.3);transform:rotate(45deg) scale(.55);border-right:0;border-top:0;margin-right:-4px}
+.fl-h{display:flex;flex-direction:column}
+.fl-h small{font:900 9px/1 system-ui;letter-spacing:.38em;color:var(--hc)}
+.fl-h b{font:900 italic clamp(18px,5vh,28px)/1.1 system-ui}
+.fl-step{margin-left:auto;display:flex;gap:6px;align-items:center;font:800 10px/1 system-ui;color:#677084;letter-spacing:.12em}
+.fl-step em{font-style:normal;padding:5px 8px;border:1px solid rgba(255,255,255,.1)}
+.fl-step em.on{color:#0b0d13;background:var(--hc);border-color:var(--hc)}
 
-  /* ── 상단 바 ── */
-  .menu-left{position:absolute!important;left:0;right:0;top:0;height:52px;max-width:none!important;min-width:0!important;z-index:6;
-    display:flex!important;flex-direction:row!important;align-items:center!important;gap:22px!important;
-    padding:0 calc(18px + env(safe-area-inset-right,0px)) 0 calc(18px + env(safe-area-inset-left,0px));
-    background:linear-gradient(180deg,rgba(5,6,10,.92),rgba(5,6,10,.55) 70%,transparent);border-bottom:1px solid rgba(255,255,255,.06)}
-  .game-brand{border:0!important;padding:0!important;display:flex;flex-direction:column;justify-content:center}
-  .game-sub{font-size:8px!important;letter-spacing:.42em!important;color:var(--hc)!important;margin:0!important}
-  #gameTitleBtn{font-size:19px!important;line-height:1!important;margin:2px 0 0!important;letter-spacing:-.01em;font-style:italic}
-  .nav-list{flex-direction:row!important;width:auto!important;gap:2px!important;height:100%;align-items:stretch}
-  .nav-item{width:auto!important;background:none!important;border:0!important;border-radius:0!important;padding:0 16px!important;display:flex!important;align-items:center;
-    font-size:13px!important;font-weight:800!important;letter-spacing:.06em;color:#8e97a8!important;position:relative;box-shadow:none!important;transform:none!important}
-  .nav-item .nav-tag{display:none}
-  .nav-item::before{display:none!important}
-  .nav-item span{white-space:nowrap}
-  .nav-item::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:var(--hc);transform:scaleX(0);transition:transform .2s}
-  .nav-item.active{color:#fff!important}
-  .nav-item.active::after{transform:scaleX(1);box-shadow:0 0 12px var(--hc)}
-  .menu-profile-pill{margin:0 0 0 auto!important;background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.12)!important;
-    border-radius:4px!important;padding:6px 14px 6px 8px!important;gap:10px!important;font-size:13px!important;clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px)}
-  .menu-profile-pill::before{content:"LV";font:900 10px/1 system-ui;color:#0b0d13;background:var(--hc);padding:5px 5px;border-radius:3px;order:-1}
-  #profDot{display:none}
+/* ── 홈 ── */
+#flHome .fl-stage{position:absolute;right:0;top:0;bottom:0;width:58%;z-index:1}
+#flHome .fl-menu{position:absolute;left:calc(20px + env(safe-area-inset-left,0px));top:50%;transform:translateY(-46%);z-index:3;display:flex;flex-direction:column;gap:8px;width:min(330px,38vw)}
+.fl-mi{position:relative;display:flex;align-items:center;gap:14px;border:0;cursor:pointer;text-align:left;color:#dfe4ee;padding:0 18px;height:clamp(44px,12vh,62px);
+  background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.01));border-left:3px solid rgba(255,255,255,.18);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);transition:transform .15s,background .15s}
+.fl-mi:hover,.fl-mi:active{transform:translateX(6px);background:linear-gradient(90deg,rgba(255,255,255,.14),rgba(255,255,255,.02))}
+.fl-mi b{font:900 italic clamp(16px,5vh,24px)/1 system-ui;letter-spacing:.02em}
+.fl-mi span{font:800 9px/1 system-ui;letter-spacing:.3em;color:#7d8697;margin-left:auto}
+.fl-mi.main{height:clamp(58px,18vh,92px);background:linear-gradient(90deg,var(--hc),rgba(var(--hcR),var(--hcG),var(--hcB),.45));border-left-color:#fff;color:#0b0d13}
+.fl-mi.main b{font-size:clamp(24px,8vh,40px);color:#0b0d13}
+.fl-mi.main span{color:#0b0d13;opacity:.6}
+.fl-mi.main::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:flShine 3.2s ease-in-out infinite}
+@keyframes flShine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.fl-season{position:absolute;left:calc(20px + env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));z-index:3;font:900 9px/1 system-ui;letter-spacing:.35em;color:#9aa3b5}
+.fl-season b{display:block;font:900 italic clamp(13px,4vh,18px)/1.2 system-ui;letter-spacing:0;color:#fff;margin-top:4px}
+.fl-news{position:absolute;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3;width:min(270px,30vw);background:linear-gradient(180deg,rgba(10,12,18,.85),rgba(10,12,18,.65));border:1px solid rgba(255,255,255,.08);border-top:2px solid var(--hc);padding:10px 12px}
+.fl-news h4{margin:0 0 6px;font:900 9px/1 system-ui;letter-spacing:.35em;color:var(--hc)}
+.fl-news li{list-style:none;font:700 11px/1.45 system-ui;color:#cfd5e0;padding-left:10px;position:relative}
+.fl-news li::before{content:"";position:absolute;left:0;top:7px;width:4px;height:4px;background:var(--hc)}
+.fl-news ul{margin:0;padding:0}
+.fl-feat{position:absolute;left:46%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;flex-direction:column;align-items:flex-start}
+.fl-feat small{font:900 9px/1 system-ui;letter-spacing:.35em;color:#9aa3b5}
+.fl-feat b{font:900 italic clamp(22px,7vh,40px)/1.05 system-ui;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+.fl-feat em{font-style:normal;font:800 10px/1 system-ui;color:#0b0d13;background:var(--hc);padding:3px 7px;margin-top:4px}
 
-  /* ── 탭 영역 전체 화면 ── */
-  .menu-right{position:absolute!important;inset:0;margin:0!important;z-index:1;display:block!important}
-  .tab-pane{max-width:none!important}
-  #pane-play.tab-pane{position:absolute;inset:0;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;overflow:visible!important}
-  #pane-play.tab-pane:not(.active){display:none!important}
-  #pane-play .pane-title,#pane-play #msg{display:none!important}
-  #pane-settings.tab-pane.active,#pane-profile.tab-pane.active{position:absolute;left:50%;top:calc(50% + 24px);transform:translate(-50%,-50%);width:min(520px,80vw);max-height:calc(100% - 80px);overflow:auto;
-    background:rgba(12,14,20,.9)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+/* 영웅 무대 공통 (홈·영웅 선택에서 같은 캔버스를 옮겨 씀) */
+.fl-stage .hs-stage{position:absolute!important;inset:0;height:auto!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+.fl-stage .hs-stage::before,.fl-stage .hs-stage::after{display:none!important}
+.fl-stage #hsBg{left:-20%!important;right:-20%!important;top:14%!important;text-align:center;font-size:clamp(70px,24vh,190px)!important;opacity:.07!important;color:#fff!important;-webkit-text-stroke:0!important;white-space:nowrap}
+.fl-stage .hs-floor{left:50%!important;transform:translateX(-50%);width:62%!important;bottom:7%!important}
+.fl-stage .hs-hint{display:none!important}
+#flHome .fl-stage .hs-name{display:none!important}
 
-  /* ── 영웅 무대 (배경) ── */
-  #hs{position:absolute!important;inset:0;display:block!important;margin:0!important}
-  .hs-stage{position:absolute!important;left:24%;right:24%;top:40px;bottom:clamp(50px,15vh,74px);height:auto!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
-  .hs-stage::before,.hs-stage::after{display:none!important}
-  .hs-floor{left:50%!important;transform:translateX(-50%);width:60%!important;bottom:20%!important}
-  #hsBg{position:absolute!important;left:-30%!important;right:-30%!important;top:12%!important;text-align:center;font-size:clamp(70px,24vh,190px)!important;opacity:.07!important;-webkit-text-stroke:0!important;color:#fff!important;z-index:0;white-space:nowrap}
-  .hs-name{left:auto!important;right:auto!important;bottom:auto!important;top:64px;position:fixed!important;left:calc(24% + 10px)!important;z-index:3;display:flex;flex-direction:column;align-items:flex-start}
-  #hsRole{font-size:10px!important;letter-spacing:.3em;padding:3px 8px!important}
-  #hsN{font-size:clamp(28px,8.5vh,62px)!important;line-height:1!important;white-space:nowrap;text-shadow:0 4px 24px rgba(0,0,0,.6)}
-  #hsEn{font-size:10px!important;letter-spacing:.5em!important;opacity:.6}
-  .hs-hint{display:none!important}
+/* ── 모드 선택 ── */
+.fl-modes{position:absolute;left:calc(20px + env(safe-area-inset-left,0px));right:calc(20px + env(safe-area-inset-right,0px));top:calc(74px + env(safe-area-inset-top,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px}
+.fl-mc{position:relative;border:0;cursor:pointer;text-align:left;color:#fff;overflow:hidden;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--mbg,#141821);border:1px solid rgba(255,255,255,.08);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));transition:transform .18s,filter .18s}
+.fl-mc:hover,.fl-mc:active{transform:translateY(-4px);filter:brightness(1.15)}
+.fl-mc svg{position:absolute;right:-6%;top:8%;width:62%;height:62%;opacity:.16}
+.fl-mc small{font:900 9px/1 system-ui;letter-spacing:.35em;color:rgba(255,255,255,.7)}
+.fl-mc b{font:900 italic clamp(22px,7vh,40px)/1 system-ui}
+.fl-mc span{font:700 11px/1.4 system-ui;color:rgba(255,255,255,.75)}
+.fl-mc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--mac,#fff)}
+.fl-mc.ai{--mbg:linear-gradient(150deg,rgba(var(--hcR),var(--hcG),var(--hcB),.55),#151922 70%);--mac:var(--hc)}
+.fl-mc.mp{--mbg:linear-gradient(150deg,#1f3f7a,#121722 70%);--mac:#4dabf7}
+.fl-mc.pr{--mbg:linear-gradient(150deg,#1f5a43,#121722 70%);--mac:#38d9a9}
 
-  /* ── 오른쪽: 영웅 정보 ── */
-  .hs-info{position:fixed!important;right:calc(16px + env(safe-area-inset-right,0px));top:62px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:22%;min-width:200px;max-height:none!important;z-index:3;
-    background:linear-gradient(180deg,rgba(10,12,18,.82),rgba(10,12,18,.62));border:1px solid rgba(255,255,255,.08);border-top:2px solid var(--hc);padding:10px!important;overflow:auto;gap:6px!important}
-  .hs-tag{font-size:11.5px!important;border-left-color:var(--hc)!important}
-  .hs-ab{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:3px!important;padding:6px 8px!important}
+/* ── 영웅 선택 ── */
+#flHero .fl-stage{position:absolute;left:22%;right:28%;top:calc(58px + env(safe-area-inset-top,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:1}
+#flHero .fl-stage .hs-name{left:0!important;right:auto!important;bottom:6px!important;top:auto!important;position:absolute!important}
+#flHero #hsN{font-size:clamp(28px,9vh,56px)!important;line-height:1!important;white-space:nowrap;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+#flHero #hsRole{font-size:10px!important;letter-spacing:.3em}
+#flHero #hsEn{font-size:10px!important;letter-spacing:.5em!important;opacity:.6}
+#flHero .hs-strip{position:absolute!important;left:calc(20px + env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:calc(22% - 30px);z-index:3;display:grid!important;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:5px!important;padding:0!important;overflow:visible!important;background:none!important;border:0!important}
+#flHero .hs-t{width:auto!important;height:auto!important}
+#flHero .hs-t::before{transform:none!important;border-radius:3px}
+#flHero .hs-t i{top:14%!important;width:24px!important;height:24px!important}
+#flHero .hs-t i svg{width:20px!important;height:20px!important}
+#flHero .hs-t span{font-size:clamp(7.5px,2vh,10px)!important;bottom:10%!important}
+#flHero .hs-t.on{transform:scale(1.06)!important}
+#flHero .hs-info{position:absolute!important;right:calc(20px + env(safe-area-inset-right,0px));top:calc(62px + env(safe-area-inset-top,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));width:26%;min-width:200px;max-height:none!important;z-index:3;overflow:auto;background:linear-gradient(180deg,rgba(10,12,18,.84),rgba(10,12,18,.62));border:1px solid rgba(255,255,255,.08);border-top:2px solid var(--hc);padding:10px!important;gap:6px!important;display:flex;flex-direction:column}
+#flHero .hs-ab{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:3px!important;padding:6px 8px!important}
+.fl-next{position:absolute;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:4;width:26%;min-width:200px;height:54px;border:0;cursor:pointer;
+  background:linear-gradient(90deg,var(--hc),rgba(var(--hcR),var(--hcG),var(--hcB),.6));color:#0b0d13;font:900 italic 20px/1 system-ui;letter-spacing:.04em;clip-path:polygon(14px 0,100% 0,100% 100%,0 100%,0 14px)}
+.fl-next::after{content:" ▶"}
 
-  /* ── 아래: 영웅 로스터 ── */
-  .hs-strip{position:fixed!important;left:24%;right:24%;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:3;display:grid!important;grid-template-columns:repeat(12,1fr);gap:4px!important;padding:6px!important;overflow:visible!important;
-    background:linear-gradient(180deg,rgba(8,10,15,.4),rgba(8,10,15,.85));border:1px solid rgba(255,255,255,.07)}
-  .hs-t{width:auto!important;height:clamp(38px,11vh,56px)!important}
-  .hs-t::before{transform:none!important;border-radius:3px}
-  .hs-t i{top:12%!important;width:22px!important;height:22px!important}
-  .hs-t i svg{width:18px!important;height:18px!important}
-  .hs-t span{font-size:clamp(7px,1.9vh,9.5px)!important;bottom:8%!important}
-  .hs-t.on{transform:translateY(-4px)!important}
-  .hs-t:hover{transform:translateY(-2px)}
+/* ── 맵 선택 ── */
+.fl-maps{position:absolute;left:calc(20px + env(safe-area-inset-left,0px));right:calc(20px + env(safe-area-inset-right,0px));top:calc(74px + env(safe-area-inset-top,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fl-map{position:relative;border:0;cursor:pointer;overflow:hidden;color:#fff;text-align:left;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;background:#141821;border:1px solid rgba(255,255,255,.08);transition:transform .18s,filter .18s;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+.fl-map:hover,.fl-map:active{transform:translateY(-4px);filter:brightness(1.15)}
+.fl-map .fl-mt{position:absolute;inset:0;opacity:.85}
+.fl-map .fl-mt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(5,6,10,.92))}
+.fl-map .fl-msil{position:absolute;left:0;right:0;bottom:30%;height:40%;opacity:.35}
+.fl-map small{position:relative;font:900 9px/1 system-ui;letter-spacing:.35em;color:rgba(255,255,255,.75)}
+.fl-map b{position:relative;font:900 italic clamp(20px,6.5vh,34px)/1.05 system-ui}
+.fl-map span{position:relative;font:700 11px/1.3 system-ui;color:rgba(255,255,255,.75)}
+.fl-map.on{outline:2px solid var(--hc);outline-offset:-2px}
+.fl-map::before{content:"출격";position:absolute;right:14px;top:14px;z-index:2;font:900 11px/1 system-ui;letter-spacing:.2em;color:#0b0d13;background:var(--hc);padding:6px 10px;opacity:0;transition:opacity .2s}
+.fl-map:hover::before,.fl-map.on::before{opacity:1}
 
-  /* ── 왼쪽: 게임 모드 · 전장 ── */
-  .mode-cards{position:fixed!important;left:calc(16px + env(safe-area-inset-left,0px));top:62px;width:calc(24% - 26px);z-index:3;display:flex!important;flex-direction:column;gap:6px!important}
-  .mode-cards::before{content:"게임 모드";font:900 10px/1 system-ui;letter-spacing:.3em;color:#8e97a8;margin:0 0 2px 2px}
-  .mode-btn{flex-direction:row!important;align-items:center!important;gap:10px!important;padding:0 14px!important;height:clamp(40px,12vh,60px);border-radius:0!important;
-    background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.015))!important;border:0!important;border-left:3px solid rgba(255,255,255,.2)!important;
-    clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);box-shadow:none!important}
-  .mode-btn .mi{width:22px!important;height:22px!important;flex:none;opacity:.85}
-  .mode-btn b{font-size:clamp(13px,4vh,18px)!important;font-style:italic;letter-spacing:.02em;white-space:nowrap}
-  .mode-btn>div{min-width:0}
-  .mode-btn span{display:block!important;font-size:9.5px!important;opacity:.55}
-  .mode-btn.primary{background:linear-gradient(90deg,var(--hc),rgba(var(--hcR),var(--hcG),var(--hcB),.55))!important;border-left-color:#fff!important;color:#0b0d13!important;
-    height:clamp(52px,16vh,78px)!important}
-  .mode-btn.primary b{font-size:clamp(17px,5.5vh,26px)!important;color:#0b0d13!important}
-  .mode-btn.primary span{color:#0b0d13!important;opacity:.7}
-  .mode-btn:not(.primary):hover{background:linear-gradient(90deg,rgba(255,255,255,.14),rgba(255,255,255,.03))!important}
-  .wep-pick-box{display:none!important}
-  .wep-pick-lbl{display:none!important}
-  #mapPickRow{position:fixed!important;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(24% - 26px);z-index:3;display:flex!important;flex-direction:column;gap:4px!important}
-  #mapPickRow::before{content:"전장";font:900 10px/1 system-ui;letter-spacing:.3em;color:#8e97a8;margin:0 0 2px 2px}
-  #mapPickRow .wep-pick-btn{height:clamp(28px,8vh,40px)!important;padding:0 10px 0 14px!important;display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;overflow:hidden;
-    border-radius:0!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.06)!important;min-height:0!important}
-  #mapPickRow .wep-pick-btn.on{background:rgba(var(--hcR),var(--hcG),var(--hcB),.18)!important;border-color:rgba(var(--hcR),var(--hcG),var(--hcB),.6)!important}
-  #mapPickRow .mp-th{position:absolute!important;left:0;top:0;bottom:0;width:5px!important;height:auto!important;margin:0!important;border-radius:0!important}
-  #mapPickRow .wep-pick-btn b{font-size:clamp(10.5px,3vh,13px)!important;white-space:nowrap}
-  #mapPickRow .mp-s{font-size:9px!important;white-space:nowrap}
-  #mapPickRow .wep-pick-btn:nth-child(n){display:flex!important}
-}
-/* 낮은 화면(폰 가로)에서는 모드 설명 숨김 */
-@media (orientation:landscape) and (max-height:430px){
-  .mode-btn span{display:none!important}
-  #mapPickRow .mp-s{display:none!important}
-  .mode-btn{height:34px!important}
-  .mode-btn.primary{height:46px!important}
-  .mode-btn.primary b{font-size:19px!important}
-  .mode-btn b{font-size:14px!important}
-  #mapPickRow .wep-pick-btn{height:26px!important}
-  .mode-cards{gap:5px!important}
-}
-/* ═══════════ 로비 v3 · 세로 화면 ═══════════ */
+/* ── 멀티 ── */
+#flMp .fl-mpwrap{position:absolute;left:calc(20px + env(safe-area-inset-left,0px));right:calc(20px + env(safe-area-inset-right,0px));top:calc(66px + env(safe-area-inset-top,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));overflow:auto}
+#flMp #mpbox{display:flex!important;flex-direction:column;gap:10px;max-width:880px;margin:0 auto;background:rgba(10,12,18,.8);border:1px solid rgba(255,255,255,.08);border-top:2px solid var(--hc);padding:14px}
+#flMp [data-mpmode="1v1"],#flMp #mp1v1Seg{display:none!important}
+#lbPick{display:flex;flex-direction:column;gap:8px;padding:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+#lbPick h5{margin:0;font:900 10px/1 system-ui;letter-spacing:.3em;color:#9aa3b5;display:flex;justify-content:space-between}
+#lbPick h5 em{font-style:normal;letter-spacing:0;color:var(--hc)}
+.lbp-heroes{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.lbp-h{height:42px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;display:grid;place-items:center;color:var(--cc);padding:0}
+.lbp-h svg{width:20px;height:20px}
+.lbp-h.on{background:rgba(255,255,255,.16);border-color:var(--cc);box-shadow:0 0 10px var(--cc) inset}
+.lbp-maps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lbp-m{height:40px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#dfe4ee;font:800 12px/1 system-ui;cursor:pointer;position:relative;overflow:hidden;text-align:left;padding:0 10px 0 14px}
+.lbp-m i{position:absolute;left:0;top:0;bottom:0;width:5px}
+.lbp-m.on{border-color:var(--hc);background:rgba(var(--hcR),var(--hcG),var(--hcB),.2)}
+.lbp-m:disabled{cursor:default;opacity:.55}
+.lbp-m.on:disabled{opacity:1}
+
+/* ── 세로 화면 ── */
 @media (orientation:portrait){
-  #ov{padding:0!important;display:block!important;overflow:hidden;
-    background:radial-gradient(ellipse 90% 45% at 50% 32%,rgba(var(--hcR),var(--hcG),var(--hcB),.32),transparent 70%),linear-gradient(180deg,#0b0d13 0%,#07080c 100%)!important}
-  #ov::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
-    background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 70px),radial-gradient(ellipse at 50% 35%,transparent 40%,rgba(0,0,0,.75) 100%)}
-  #ovHero{display:none!important}
-  .menu-left{position:absolute!important;left:0;right:0;top:0;height:calc(50px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 12px 0!important;max-width:none!important;min-width:0!important;z-index:6;
-    display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;background:linear-gradient(180deg,rgba(5,6,10,.95),rgba(5,6,10,.6));border-bottom:1px solid rgba(255,255,255,.06)}
-  .game-brand{border:0!important;padding:0!important}
-  .game-sub{font-size:7px!important;letter-spacing:.38em!important;color:var(--hc)!important;margin:0!important}
-  #gameTitleBtn{font-size:16px!important;line-height:1!important;margin:2px 0 0!important;font-style:italic}
-  .nav-list{flex-direction:row!important;width:auto!important;gap:0!important;height:100%;align-items:stretch;margin-left:auto}
-  .nav-item{width:auto!important;background:none!important;border:0!important;border-radius:0!important;padding:0 9px!important;display:flex!important;align-items:center;font-size:12px!important;font-weight:800!important;color:#8e97a8!important;position:relative;box-shadow:none!important;transform:none!important}
-  .nav-item::before{display:none!important}.nav-item .nav-tag{display:none}.nav-item span{white-space:nowrap}
-  .nav-item::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:3px;background:var(--hc);transform:scaleX(0);transition:transform .2s}
-  .nav-item.active{color:#fff!important}.nav-item.active::after{transform:scaleX(1);box-shadow:0 0 12px var(--hc)}
-  .menu-profile-pill{display:none!important}
-  .menu-right{position:absolute!important;inset:0;margin:0!important;z-index:1;display:block!important;width:100vw!important;min-width:0!important}
-  .tab-pane{max-width:none!important}
-  #pane-play.tab-pane{position:absolute;left:0;right:0;width:100vw!important;box-sizing:border-box!important;top:calc(50px + env(safe-area-inset-top,0px));bottom:0;overflow-y:auto!important;overflow-x:hidden;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
-    padding:0 12px calc(16px + env(safe-area-inset-bottom,0px))!important;display:flex!important;flex-direction:column;gap:10px!important}
-  #pane-play.tab-pane:not(.active){display:none!important}
-  #pane-play .pane-title,#pane-play #msg,.wep-pick-box,.wep-pick-lbl{display:none!important}
-  #pane-settings.tab-pane.active,#pane-profile.tab-pane.active{position:absolute;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top,0px));max-height:calc(100% - 80px);overflow:auto;background:rgba(12,14,20,.92)!important;border:1px solid rgba(255,255,255,.12)!important}
-  #hs{display:contents!important}
-  #pane-play>*,#hs>*{flex:none!important;box-sizing:border-box;max-width:100%}
-  .hs-strip,.hs-info,.mode-cards,#mapPickRow{width:100%!important;min-width:0!important}
-  .hs-stage{order:1;position:relative!important;height:min(58vh,520px)!important;min-height:min(58vh,520px);width:calc(100% + 24px)!important;max-width:none!important;margin:0 -12px;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden}
-  .hs-stage::before,.hs-stage::after{display:none!important}
-  #hsBg{left:-20%!important;right:-20%!important;top:18%!important;text-align:center;font-size:clamp(70px,24vw,140px)!important;opacity:.07!important;color:#fff!important;-webkit-text-stroke:0!important;white-space:nowrap}
-  .hs-floor{left:50%!important;transform:translateX(-50%);width:70%!important;bottom:8%!important}
-  .hs-name{left:16px!important;bottom:18px!important;z-index:3}
-  #hsN{font-size:clamp(34px,11vw,56px)!important;line-height:1!important;white-space:nowrap;text-shadow:0 4px 24px rgba(0,0,0,.6)}
-  #hsRole{font-size:10px!important;letter-spacing:.3em}
-  #hsEn{font-size:10px!important;letter-spacing:.5em!important;opacity:.6}
-  .hs-hint{right:14px!important;left:auto!important;bottom:12px!important;opacity:.45}
-  .hs-strip{order:2;display:grid!important;grid-template-columns:repeat(6,1fr);gap:5px!important;padding:6px!important;overflow:visible!important;background:rgba(8,10,15,.7);border:1px solid rgba(255,255,255,.07);margin-top:-6px}
-  .hs-t{width:auto!important;height:52px!important}
-  .hs-t::before{transform:none!important;border-radius:3px}
-  .hs-t i{top:7px!important;width:24px!important;height:24px!important}.hs-t i svg{width:20px!important;height:20px!important}
-  .hs-t span{font-size:9px!important;bottom:6px!important}
-  .hs-t.on{transform:translateY(-3px)!important}
-  .mode-cards{order:3;display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}
-  .mode-btn{flex-direction:row!important;align-items:center!important;gap:10px!important;padding:0 14px!important;height:50px;border-radius:0!important;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important;border:0!important;border-left:3px solid rgba(255,255,255,.2)!important;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);box-shadow:none!important}
-  .mode-btn .mi{width:22px!important;height:22px!important;flex:none}
-  .mode-btn b{font-size:16px!important;font-style:italic;white-space:nowrap}
-  .mode-btn span{font-size:9.5px!important;opacity:.55}
-  .mode-btn.primary{grid-column:1/-1;height:64px!important;background:linear-gradient(90deg,var(--hc),rgba(var(--hcR),var(--hcG),var(--hcB),.55))!important;border-left-color:#fff!important;color:#0b0d13!important}
-  .mode-btn.primary b{font-size:24px!important;color:#0b0d13!important}
-  .mode-btn.primary span{color:#0b0d13!important;opacity:.7}
-  #mapPickRow{order:4;display:grid!important;grid-template-columns:repeat(3,1fr);gap:5px!important}
-  #mapPickRow .wep-pick-btn{height:44px!important;padding:0 8px 0 12px!important;display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;overflow:hidden;border-radius:0!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.06)!important;min-height:0!important}
-  #mapPickRow .wep-pick-btn.on{background:rgba(var(--hcR),var(--hcG),var(--hcB),.18)!important;border-color:rgba(var(--hcR),var(--hcG),var(--hcB),.6)!important}
-  #mapPickRow .mp-th{position:absolute!important;left:0;top:0;bottom:0;width:4px!important;height:auto!important;margin:0!important;border-radius:0!important}
-  #mapPickRow .wep-pick-btn b{font-size:12px!important;white-space:nowrap}
-  #mapPickRow .mp-s{font-size:8.5px!important;white-space:nowrap}
-  .hs-info{order:5;max-height:none!important;overflow:visible!important;background:linear-gradient(180deg,rgba(10,12,18,.8),rgba(10,12,18,.6));border:1px solid rgba(255,255,255,.08);border-top:2px solid var(--hc);padding:10px!important}
-  .hs-ab{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:3px!important}
+  #flHome .fl-stage{left:0;right:0;width:auto;top:60px;bottom:38%}
+  #flHome .fl-menu{left:16px;right:16px;width:auto;top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:none}
+  .fl-news{display:none}
+  .fl-feat{left:16px;bottom:auto;top:calc(56% - 70px)}
+  .fl-modes,.fl-maps{grid-template-columns:1fr;grid-auto-rows:1fr}
+  #flHero .fl-stage{left:0;right:0;top:60px;bottom:auto;height:46vh}
+  #flHero .hs-strip{left:12px;right:12px;width:auto;top:calc(60px + 46vh + 6px);bottom:auto;height:110px;grid-template-columns:repeat(6,1fr)}
+  #flHero .hs-info{left:12px;right:12px;width:auto;top:calc(60px + 46vh + 124px);bottom:80px;min-width:0}
+  .fl-next{left:12px;right:12px;width:auto}
+  .lbp-heroes{grid-template-columns:repeat(6,1fr)}
+}
+/* 낮은 가로 화면 */
+@media (orientation:landscape) and (max-height:430px){
+  .fl-mc span,.fl-map span{display:none}
+  .fl-news li:nth-child(n+4){display:none}
 }
 </style>
 </head><body><div id="bootLd"><div class="bl-sub">TACTICAL FPS</div><div class="bl-t">택티컬 스윕 3D</div><div class="bl-ring"></div><div class="bl-bar"><div class="bl-fill" id="blFill"></div></div><div class="bl-msg" id="blMsg">불러오는 중…</div></div>
@@ -1373,7 +1346,7 @@ html body #multiKillBanner.on{transform:translate(-50%,-50%) scale(1) skewX(-8de
       </div>
       <div class="mode-cards">
         <button type="button" id="go" class="mode-btn primary">
-          <svg class="mi" viewBox="0 0 48 48" fill="currentColor"><path d="M8 38 L8 26 L16 22 L16 38Z M20 38 L20 14 L28 10 L28 38Z M32 38 L32 20 L40 16 L40 38Z"/></svg><div><b>일반플레이</b>
+          <svg class="mi" viewBox="0 0 48 48" fill="currentColor"><path d="M8 38 L8 26 L16 22 L16 38Z M20 38 L20 14 L28 10 L28 38Z M32 38 L32 20 L40 16 L40 38Z"/></svg><div><b>AI플레이</b>
           <span>AI 적 소탕 라운드전</span></div>
         </button>
         <button type="button" id="gp" class="mode-btn">
@@ -10933,7 +10906,7 @@ if($('backBtn'))$('backBtn').onclick=e=>{e.stopPropagation();aud();returnToMenu(
 
 function end(w){try{kcStop();resShow({win:w?1:0,title:'봇 대전 · 라운드 '+(rnd+1)+' · '+(MAPNAMES[curMap]||''),sub:w?'모든 적을 처치했습니다!':(LAST_KILLER?LAST_KILLER.n+'에게 처치당했습니다':'전사했습니다'),btn:'확인'})}catch(err){console.warn('res',err)}st=2;fi=0;J=0;ads=false;hideRespawnSecretPhoto(true);cam.fov=BASE_FOV;cam.updateProjectionMatrix();try{document.pointerLockElement&&document.exitPointerLock()}catch(_){}
  if($('msg'))$('msg').textContent=w?'라운드 '+(rnd+1)+' 클리어! 다음 상대는 더 강해집니다.':(LAST_KILLER?LAST_KILLER.n+(LAST_KILLER.h!=null&&CH[LAST_KILLER.h]?' ('+CH[LAST_KILLER.h].n+')':'')+'에게 처치당했습니다. ':'전사했습니다. ')+'다시 출격하세요.';
- if($('go'))$('go').innerHTML=w?'<b>다음 라운드</b><span>라운드 '+(rnd+2)+' 계속하기</span>':'<b>일반플레이</b><span>다시 출격</span>';
+ if($('go'))$('go').innerHTML=w?'<b>다음 라운드</b><span>라운드 '+(rnd+2)+' 계속하기</span>':'<b>AI플레이</b><span>다시 출격</span>';
  if(w)rnd++;else rnd=0;(w?SX.win:SX.lose)();if($('ov'))$('ov').hidden=false;st=0;syncBackBtn()}
 
 const joyDeadzone=4,joyMaxRadius=38;
@@ -46175,5 +46148,101 @@ Falling star garden|Open blossoms cast streamers beyond the garden.|480652 ff49b
         gl_FragColor=vec4(tint*(1.+sheen),clamp(info.x*light,0.,1.));
       }`}),s=new ke.InstancedMesh(new ke.RingGeometry(.69,1,a?72:128),r,_a.length);s.name="Angelic target halos",s.frustumCulled=!1,s.renderOrder=5;let o=new ke.Color(0,0,0);for(let d=0;d<_a.length;d++)s.setColorAt(d,o);s.instanceColor.setUsage(ke.DynamicDrawUsage),s.instanceMatrix.setUsage(ke.DynamicDrawUsage);let c=new ke.Object3D;return c.rotation.x=-Math.PI*.5,e.add(s),(d,l,i,f,p)=>{s.count=0;let h=(d-l.contact)/l.flight,m=Math.max(0,h*9.8);r.uniforms.clock.value=d;for(let g=0;p&&g<_a.length;g++){let x=_a[g],S=x/9.8,k=ce((h-S+.24)/.28),y=ce((h-1.1-g*.1)/.58);if(k<=.001||y>=.999)continue;let A=Math.exp(-Math.abs(h-S)*11),C=Bf[g]*(.73+.24*f)*(.22+.78*k)*(1+.17*A+.23*y);c.position.set(i.x,Math.min(x,m),i.z),c.scale.setScalar(C),c.updateMatrix(),s.setMatrixAt(s.count,c.matrix),s.setColorAt(s.count++,o.setRGB(k*(1-y)*.84,(g%2?1:-1)*(.46+g*.115),A+1-k))}s.visible=s.count>0,s.visible&&(je(s.instanceMatrix,s.count),je(s.instanceColor,s.count))}}window.EteruAngel={createAngelImpact:dn,createAngelHalos:fn,seal:tn};
 
+</script>
+<script type="text/x-game">/* ═══ 로비 v4: 홈 → 플레이(모드) → 영웅 → 맵 → 시작 / 멀티는 방 화면에서 영웅·맵 선택 ═══ */
+(function(){
+  const ov=$('ov');if(!ov||$('flow'))return;
+  const FL={mode:null,scr:'home'};window.FL=FL;
+  const el=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+  const ICON={
+    ai:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 4 8 10v12c0 10 7 19 16 22 9-3 16-12 16-22V10L24 4zm-6 18a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm12 0a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm-12 8h12v3H18z"/></svg>',
+    mp:'<svg viewBox="0 0 48 48" fill="currentColor"><circle cx="16" cy="16" r="7"/><circle cx="33" cy="17" r="6"/><path d="M3 40c0-8 6-13 13-13s13 5 13 13zM27 40c0-5-2-9-5-11 3-2 6-3 11-3 6 0 12 4 12 14z"/></svg>',
+    pr:'<svg viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="11" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="4"/></svg>'};
+  const top=(back,h,sub,step)=>`<div class="fl-top">${back?'<button class="fl-back" data-back="'+back+'">뒤로</button>':'<div class="fl-logo"><small>TACTICAL FPS</small><b>택티컬 스윕 3D</b></div>'}
+     ${h?'<div class="fl-h"><small>'+sub+'</small><b>'+h+'</b></div>':''}${step?'<div class="fl-step">'+step+'</div>':'<div class="fl-card"><i>LV</i><div><b class="fl-nick">플레이어</b><span>SEASON 1</span></div></div>'}</div>`;
+  const steps=n=>['모드','영웅','전장'].map((t,i)=>'<em class="'+(i<=n?'on':'')+'">'+(i+1)+' '+t+'</em>').join('');
+  const flow=el('<div id="flow"></div>');
+  /* 홈 */
+  flow.appendChild(el(`<div class="fl-scr" id="flHome">${top()}
+    <div class="fl-stage"></div>
+    <div class="fl-season">SEASON 1<b>화산의 계절</b></div>
+    <div class="fl-menu">
+      <button class="fl-mi main" data-go="mode"><b>플레이</b><span>PLAY</span></button>
+      <button class="fl-mi" data-tab="settings"><b>설정</b><span>OPTION</span></button>
+      <button class="fl-mi" data-tab="profile"><b>닉네임</b><span>PROFILE</span></button>
+    </div>
+    <div class="fl-feat"><small>선택된 영웅</small><b class="fl-fn">-</b><em class="fl-fr">-</em></div>
+    <div class="fl-news"><h4>업데이트 소식</h4><ul>
+      <li>블레이즈 궁극기 「화산폭발」 등장</li><li>볼트 리워크: 번개 도약 · 뇌전 구체</li><li>뇌신강림 범위 3.5배 · 거대 먹구름</li><li>그래비티 새 모델 · 중력 지팡이</li><li>멀티플레이 연결 안정화</li></ul></div>
+  </div>`));
+  /* 모드 */
+  flow.appendChild(el(`<div class="fl-scr" id="flMode">${top('home','플레이','PLAY',steps(0))}
+    <div class="fl-modes">
+      <button class="fl-mc ai" data-mode="ai">${ICON.ai}<small>VS AI</small><b>AI플레이</b><span>AI 적을 소탕하는 라운드전. 라운드마다 적이 강해져요.</span></button>
+      <button class="fl-mc mp" data-mode="mp">${ICON.mp}<small>ONLINE</small><b>멀티플레이</b><span>방을 만들거나 들어가서 친구와 개인전 · 6대6.</span></button>
+      <button class="fl-mc pr" data-mode="pr">${ICON.pr}<small>TRAINING</small><b>연습장</b><span>샌드백 · 쿨타임 없음 · 궁극기 항상 준비.</span></button>
+    </div></div>`));
+  /* 영웅 */
+  flow.appendChild(el(`<div class="fl-scr" id="flHero">${top('mode','영웅 선택','SELECT HERO',steps(1))}<div class="fl-stage"></div><button class="fl-next" data-go="map">전장 선택</button></div>`));
+  /* 맵 */
+  const MAPS=[...document.querySelectorAll('#mapPickRow .wep-pick-btn')].map(b=>({id:+b.dataset.map,n:(b.querySelector('b')||{}).textContent||'',s:(b.querySelector('.mp-s')||{}).textContent||'',bg:(b.querySelector('.mp-th')||{style:{}}).style.background||'#333'}));
+  const sil=['<svg class="fl-msil" viewBox="0 0 300 100" preserveAspectRatio="none" fill="#000"><path d="M0 100V60h20V30h30v30h15V45h25v55h10V20h40v80h15V50h30v50h20V35h35v65h10V55h50v45z"/></svg>',
+    '<svg class="fl-msil" viewBox="0 0 300 100" preserveAspectRatio="none" fill="#000"><path d="M0 100V70h40V55h20V40h20V25h40V15h60v10h40v15h20v15h20v15h40v30z"/></svg>',
+    '<svg class="fl-msil" viewBox="0 0 300 100" preserveAspectRatio="none" fill="#000"><path d="M0 100V25h35v75h10V45h30v55h15V15h30v85h10V40h40v60h20V30h25v70h15V50h35v50z"/></svg>'];
+  flow.appendChild(el(`<div class="fl-scr" id="flMap">${top('hero','전장 선택','SELECT MAP',steps(2))}
+    <div class="fl-maps">${MAPS.map((m,i)=>`<button class="fl-map" data-map="${m.id}"><div class="fl-mt" style="background:${m.bg}"></div>${sil[i%3]}<small>MAP 0${i+1}</small><b>${m.n}</b><span>${m.s}</span></button>`).join('')}</div></div>`));
+  /* 멀티 */
+  flow.appendChild(el(`<div class="fl-scr" id="flMp">${top('mode','멀티플레이','ONLINE','')}<div class="fl-mpwrap"></div></div>`));
+  ov.appendChild(flow);
+  const mpb=$('mpbox');if(mpb)flow.querySelector('#flMp .fl-mpwrap').appendChild(mpb);
+  /* 멀티 방: 영웅(개인) · 맵(방장) 선택 */
+  const lb=$('lobbyBox');
+  if(lb){const tw=$('lbTeamsWrap');const pk=el(`<div id="lbPick"><h5>내 영웅 <em id="lbpHeroN"></em></h5><div class="lbp-heroes"></div><h5>전장 <em id="lbpMapN"></em></h5><div class="lbp-maps">${MAPS.map(m=>`<button class="lbp-m" data-map="${m.id}"><i style="background:${m.bg}"></i>${m.n}</button>`).join('')}</div></div>`);
+    lb.insertBefore(pk,tw||lb.firstChild);
+    const hs=pk.querySelector('.lbp-heroes');
+    document.querySelectorAll('#hsStrip .hs-t').forEach((t,i)=>{const b=document.createElement('button');b.className='lbp-h';b.style.cssText=t.getAttribute('style')||'';b.innerHTML=(t.querySelector('i')||{}).innerHTML||'';b.title=(t.querySelector('span')||{}).textContent||'';b.onclick=e=>{e.stopPropagation();try{aud()}catch(_){}t.click();syncPick()};hs.appendChild(b)});
+    pk.querySelectorAll('.lbp-m').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!isHost)return;try{aud()}catch(_){}const btn=document.querySelector('#mapPickRow .wep-pick-btn[data-map="'+b.dataset.map+'"]');if(btn)btn.click();matchCfg.map=sanitizeMap(MAP_SEL);try{broadcastLobby();broadcastRoomToHub()}catch(_){}syncPick()});
+  }
+  function syncPick(){
+    document.querySelectorAll('#lbPick .lbp-h').forEach((b,i)=>b.classList.toggle('on',i===ch));
+    const hn=$('lbpHeroN');if(hn&&CH[ch])hn.textContent=CH[ch].n;
+    const mid=(typeof isHost!=='undefined'&&isHost)?sanitizeMap(MAP_SEL):sanitizeMap(matchCfg.map);
+    document.querySelectorAll('#lbPick .lbp-m').forEach(b=>{b.classList.toggle('on',+b.dataset.map===mid);b.disabled=!(typeof isHost!=='undefined'&&isHost)});
+    const mn=$('lbpMapN');if(mn){const m=MAPS.find(x=>x.id===mid);mn.textContent=(m?m.n:'')+((typeof isHost!=='undefined'&&isHost)?'':' (방장이 선택)')}
+  }
+  FL.syncPick=syncPick;
+  if(typeof syncLobbyUI==='function'){const o=syncLobbyUI;syncLobbyUI=function(){const r=o.apply(this,arguments);try{syncPick()}catch(_){}return r}}
+  setInterval(()=>{if(FL.scr==='mp')try{syncPick()}catch(_){}},1000);
+  /* 1대1 모드 없앰 → 기본 개인전 */
+  try{if(matchCfg.mode==='1v1'){const b=document.querySelector('#mpModeSeg [data-mpmode="ffa"]');if(b)b.click();else matchCfg.mode='ffa'}}catch(_){}
+  const stg=$('hsStage'),info=$('hsInfo'),strip=$('hsStrip');
+  function nick(){try{const n=getNick();flow.querySelectorAll('.fl-nick').forEach(e=>e.textContent=n)}catch(_){}}
+  function feat(){try{flow.querySelector('.fl-fn').textContent=CH[ch].n;flow.querySelector('.fl-fr').textContent=CH[ch].r}catch(_){}}
+  function show(s){FL.scr=s;flow.querySelectorAll('.fl-scr').forEach(x=>x.classList.toggle('on',x.id==='fl'+s[0].toUpperCase()+s.slice(1)));
+    if(s==='home'||s==='hero'){const host=flow.querySelector('#fl'+(s==='home'?'Home':'Hero')+' .fl-stage');if(stg&&stg.parentNode!==host)host.appendChild(stg)}
+    if(s==='hero'){const sc=$('flHero');if(strip&&strip.parentNode!==sc)sc.appendChild(strip);if(info&&info.parentNode!==sc)sc.appendChild(info)}
+    if(s==='map'){const cur=sanitizeMap(MAP_SEL);flow.querySelectorAll('.fl-map').forEach(b=>b.classList.toggle('on',+b.dataset.map===cur))}
+    if(s==='mp'){try{if(mpb)mpb.classList.add('on');if(matchCfg.mode==='1v1'){const b=document.querySelector('#mpModeSeg [data-mpmode="ffa"]');if(b)b.click()}syncModeButtonsUI();startLobbyHub();queryRoomsFromHub();syncPick()}catch(e){console.warn(e)}}
+    nick();feat()}
+  FL.show=show;
+  flow.addEventListener('click',e=>{
+    const t=e.target.closest('button');if(!t)return;e.stopPropagation();try{aud()}catch(_){}
+    if(t.dataset.back){if(FL.scr==='mp'&&typeof inLobby!=='undefined'&&inLobby){pop('먼저 「방 나가기」를 눌러 주세요');return}show(t.dataset.back);return}
+    if(t.dataset.go){show(t.dataset.go);return}
+    if(t.dataset.tab){document.querySelectorAll('.nav-item').forEach(n=>{if(n.dataset.tab===t.dataset.tab)n.click()});document.body.classList.add('fl-modal');return}
+    if(t.dataset.mode){FL.mode=t.dataset.mode;if(FL.mode==='mp')show('mp');else show('hero');return}
+    if(t.classList.contains('fl-map')){const btn=document.querySelector('#mapPickRow .wep-pick-btn[data-map="'+t.dataset.map+'"]');if(btn)btn.click();
+      flow.querySelectorAll('.fl-map').forEach(b=>b.classList.toggle('on',b===t));
+      setTimeout(()=>{const go=$(FL.mode==='pr'?'gp':'go');if(go)go.click()},140);return}
+  });
+  /* 설정·닉네임 창 닫기 */
+  ['pane-settings','pane-profile'].forEach(id=>{const p=$(id);if(!p)return;const x=document.createElement('button');x.className='fl-x';x.textContent='✕';x.onclick=e=>{e.stopPropagation();document.body.classList.remove('fl-modal');nick()};p.appendChild(x)});
+  document.querySelector('.menu-right')&&document.querySelector('.menu-right').addEventListener('click',e=>{if(e.target.classList.contains('menu-right')){document.body.classList.remove('fl-modal');nick()}});
+  /* 게임에서 메뉴로 돌아오면: 멀티 방이면 방 화면, 아니면 홈 */
+  new MutationObserver(()=>{if(!ov.hidden){document.body.classList.remove('fl-modal');if(typeof inLobby!=='undefined'&&inLobby||(typeof mm!=='undefined'&&mm&&$('lobbyBox')&&$('lobbyBox').classList.contains('on')))show('mp');else show('home')}}).observe(ov,{attributes:true,attributeFilter:['hidden']});
+  const hp=window.hsPick||(typeof hsPick==='function'?hsPick:null);
+  if(hp){const o=hsPick;hsPick=function(){const r=o.apply(this,arguments);try{feat();syncPick()}catch(_){}return r}}
+  show('home');
+})();
 </script>
 </body></html>
