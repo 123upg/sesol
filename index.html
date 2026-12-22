@@ -11236,7 +11236,7 @@ async function enterLandscapeMode(){
 /* 링크로 들어온 뒤 첫 터치 한 번에 바로 전체화면 + 가로 고정 (브라우저 규칙상 '사용자 터치'가 있어야만 허용됨) */
 (function(){
   if(!LO)return;let done=false;const ev=['touchend','pointerup','click'];
-  const go=()=>{if(done)return;done=true;ev.forEach(n=>removeEventListener(n,go,true));try{enterLandscapeMode()}catch(_){}};
+  let tries=0;const go=e=>{if(done||(e&&e.isTrusted===false))return;done=true;ev.forEach(n=>removeEventListener(n,go,true));try{enterLandscapeMode()}catch(_){}setTimeout(()=>{if(document.fullscreenElement||document.webkitFullscreenElement||++tries>6)return;done=false;ev.forEach(n=>addEventListener(n,go,true))},900)};
   ev.forEach(n=>addEventListener(n,go,true));
   /* 전체화면이 풀린 뒤 다시 화면을 만지면 다시 전체화면 (메뉴에서도) */
   const back=()=>{if(document.fullscreenElement||document.webkitFullscreenElement)return;if(!done)return;done=false;ev.forEach(n=>addEventListener(n,go,true))};
