@@ -4803,7 +4803,7 @@ const PALETTE=[
 ];
 let pColIdx=0;
 const CH=[
-  {n:'블레이즈',r:'화염 돌격수',c:0xff7a2f,k:[['돌진',6],['아드레날린',16],['염구',10]]},
+  {n:'블레이즈',r:'화염 돌격수',c:0xff7a2f,k:[['돌진',6],['아드레날린',16],['화염구',10]]},
   {n:'오로라',r:'방어 지원',c:0x38d9a9,k:[['응급치료',17],['가호',25],['수면제',22]]},
   {n:'고스트',r:'암살자',c:0xb06bff,k:[['점멸',11],['은신',24],['폭주',28]]},
   {n:'크로노',r:'시간 술사',c:0x4dd0e1,k:[['되감기',14],['시간조작',14],['제로아워',28]]},
@@ -7708,7 +7708,7 @@ function heroRemoteShot0(r,d){
    원칙: 모든 궁극기는 조준·예고가 있어 피할 수 있음(자동 추적·확정 피해 없음).
    멀티: 시전 정보(위치·방향·목표점·시드)를 보내 상대 화면에서도 같은 예고/이펙트를 재생. 피해는 시전자만 계산. */
 const ULT=[
-  {n:'인페르노 코어',d:'용암 핵을 던져(35m) 지름 5m 작열 구체를 만듦. 0.5초 뒤 폭발(55~25, 밀쳐냄) → 약 7초간 구체 안 초당 24 + 1.4초마다 주변에 용암 덩어리 4개(예고 후 착탄, 각 14) → 깨지며 40.',rng:35},
+  {n:'화산폭발',d:'조준 지점(35m)에 거대한 화산이 솟아오름(1.6초 예고) → 대분화: 반경 11m에 100~45 피해 + 날려버림, 사방으로 용암탄(각 15). 이후 5초간 반경 10m 용암 장판(초당 22).',rng:35},
   {n:'세라핌 강림',d:'하늘의 빛기둥과 함께 강림: 체력 완전 회복 + 방어막 80, 8초간 피해·속도 증가. 퍼지는 빛의 고리(10m)에 닿은 적 45 피해 + 밀쳐냄.',rng:0},
   {n:'그림자 처형',d:'그림자 쿠나이를 던짐(스킬샷). 맞히면 적 뒤로 순간이동해 X자 참격 95. 빗나가면 꽂힌 곳으로 이동. 3초 은신.',rng:38},
   {n:'타임 루프',d:'발밑에 반경 9m 시계 영역 8초: 안의 적은 느려짐. 8초간 모든 사격이 한 번 더 발사되고 탄약이 줄지 않음.',rng:0},
@@ -8162,9 +8162,74 @@ function vOrb(x,y,z,dx,dy,dz,mine){
   try{SK.zapStart({x,y,z})}catch(_){}
 }
 
+/* ═══ 블레이즈 궁극기: 화산폭발 ═══
+   조준 지점에 거대한 화산이 솟아오름(1.6초 예고, 바닥 경고) → 대분화(반경 11m, 100~45 + 날려버림, 용암탄)
+   → 5초간 용암 장판(반경 10m, 초당 22) → 화산이 가라앉음 */
+let _volTex=null;
+function volLavaTex(){if(_volTex)return _volTex;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(255,230,140,1)');g.addColorStop(.35,'rgba(255,120,20,.95)');g.addColorStop(.75,'rgba(200,40,0,.75)');g.addColorStop(1,'rgba(80,10,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);
+  x.globalCompositeOperation='multiply';for(let i=0;i<90;i++){x.fillStyle='rgba(60,10,0,'+(.25+Math.random()*.4)+')';x.beginPath();const a=Math.random()*6.28,r=Math.random()*110;x.ellipse(128+Math.cos(a)*r,128+Math.sin(a)*r,6+Math.random()*20,3+Math.random()*9,Math.random()*3,0,6.28);x.fill()}
+  return _volTex=new THREE.CanvasTexture(c)}
+function volGeo(){return uGeo('volcano',()=>{const pts=[];const P=[[5.6,0],[5.2,.5],[4.3,1.6],[3.3,3],[2.4,4.4],[1.8,5.6],[1.55,6.1],[1.35,6.0],[.9,5.5],[0,5.3]];P.forEach(p=>pts.push(new THREE.Vector2(p[0],p[1])));
+  let g=new THREE.LatheGeometry(pts,22);g=g.toNonIndexed();const a=g.attributes.position,M=new Map();
+  for(let i=0;i<a.count;i++){const k=a.getX(i).toFixed(2)+','+a.getY(i).toFixed(2)+','+a.getZ(i).toFixed(2);let f=M.get(k);if(f==null){f=[(Math.random()-.5)*.55,(Math.random()-.5)*.35,(Math.random()-.5)*.55];M.set(k,f)}const y=a.getY(i);if(y>.05)a.setXYZ(i,a.getX(i)+f[0],y+f[1],a.getZ(i)+f[2])}
+  g.computeVertexNormals();g.userData.keep=1;return g})}
+function ultVolcano(p,own,src){
+  const tx=p.tx,ty=p.ty,tz=p.tz,col=0xff5a14,W={n:ULT[0].n,tc:col},R=11,TR=1.6,FIELD=5;
+  /* 예고 */
+  uDecal(tx,ty,tz,R,texWarn(),0xff4010,.55,TR+.15,THREE.AdditiveBlending);
+  try{SK.fistCharge({x:tx,y:ty,z:tz})}catch(_){}
+  const g=new THREE.Group();g.position.set(tx,ty-7,tz);
+  const cone=new THREE.Mesh(volGeo(),new THREE.MeshStandardMaterial({color:0x3a2c26,roughness:.95,flatShading:true,emissive:0x3a0c00,emissiveIntensity:.6}));g.add(cone);
+  const crater=new THREE.Mesh(uGeo('circ1',()=>new THREE.CircleGeometry(1,24)),new THREE.MeshBasicMaterial({map:volLavaTex(),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));crater.rotation.x=-Math.PI/2;crater.position.y=5.5;crater.scale.setScalar(1.5);g.add(crater);
+  /* 산허리를 타고 흐르는 용암 줄기 */
+  const flowM=new THREE.MeshBasicMaterial({color:0xff6a1a,toneMapped:false});
+  for(let k=0;k<6;k++){const a=k/6*6.283+Math.random()*.4,pts=[];for(let i=0;i<=10;i++){const t=i/10,r=1.5+t*4.1,y=5.9-t*5.8;pts.push(new THREE.Vector3(Math.cos(a+Math.sin(t*5)*.15)*r,y,Math.sin(a+Math.sin(t*5)*.15)*r))}
+    const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.13,5,false),flowM);m.scale.setScalar(1.02);g.add(m)}
+  cone.castShadow=false;g.traverse(o=>{o.raycast=()=>{}});
+  const S0=.35;g.scale.setScalar(S0);
+  let erupted=false,sink=0;
+  const o=uAct({upd(dt){const t=this.age;
+    if(t<TR){const u=t/TR,e=1-Math.pow(1-u,3);g.position.y=ty-7*(1-e);g.scale.setScalar(S0+(1-S0)*e);
+      if(Math.random()<.8)upE(1,tx+(Math.random()-.5)*10,ty+.3,tz+(Math.random()-.5)*10,0,1.5,0,1.4,1.5,3,0x6a5a50,0x2a2420,-.4,.6,.5);
+      if(Math.random()<.5)upE(0,tx,ty+g.position.y-ty+5.8,tz,(Math.random()-.5)*3,4+Math.random()*4,(Math.random()-.5)*3,.8,.8,.5,0xffd080,0xff3000,-6,1,.9);
+      if(Math.random()<.3)uShake(tx,tz,1.6,20)}
+    else if(!erupted){erupted=true;g.position.y=ty;g.scale.setScalar(1);erupt()}
+    crater.material.opacity=.75+.25*Math.sin(t*12);
+    if(erupted&&t<TR+FIELD){if(Math.random()<.9)upE(1,tx+(Math.random()-.5)*2,ty+6.5,tz+(Math.random()-.5)*2,(Math.random()-.5)*1.5,5+Math.random()*3,(Math.random()-.5)*1.5,2.2,1.6,4.5,0x3a2e2a,0x151010,-.3,.6,.55);
+      if(Math.random()<.6)upE(0,tx,ty+6,tz,(Math.random()-.5)*6,7+Math.random()*6,(Math.random()-.5)*6,1,.9,.6,0xffe0a0,0xff3000,-9,1,.9)}
+    if(t>TR+FIELD){sink=Math.min(1,(t-TR-FIELD)/1.1);g.position.y=ty-7*sink*sink;if(sink>=1)return false}
+    return true}});
+  uAdd(o,g);
+  function erupt(){
+    fxFlashLight(tx,ty+6,tz,0xff8a30,30);uShake(tx,tz,5.5,40);
+    try{fxColumn(tx,ty+5,tz,0xff6a1a,2.6,30,1.5,false)}catch(_){}
+    uShock(tx,ty,tz,0xff8a3a,R*1.25,.7);uShock(tx,ty,tz,0xffffff,R*.7,.4);uShock(tx,ty+.3,tz,0xff4a10,R,.9);
+    upBurst(tx,ty+6,tz,160,18,1.2,1.6,4,0xffe0a0,0xff2a00,6,2.4,0);
+    try{SK.cometBoom(true,{x:tx,y:ty,z:tz});SK.fistSlam({x:tx,y:ty,z:tz})}catch(_){}
+    if(own){uHitArea(tx,ty,tz,R,100,45,W,new Set());uTargets().forEach(t=>{const d=Math.hypot(t.x-tx,t.z-tz);if(d<R)uShove(t,t.x-tx,t.z-tz,5*(1-d/R)+2,6)})}
+    else if(hostileTo(src)&&!pl.dead){const d=Math.hypot(pl.x-tx,pl.z-tz);if(d<R)uSelfPush((pl.x-tx)/(d||1)*(5*(1-d/R)+2),(pl.z-tz)/(d||1)*(5*(1-d/R)+2),6)}
+    /* 용암 장판 */
+    const lava=new THREE.Mesh(uGeo('circ1',()=>new THREE.CircleGeometry(1,24)),new THREE.MeshBasicMaterial({map:volLavaTex(),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+    lava.rotation.x=-Math.PI/2;lava.position.set(tx,ty+.07,tz);lava.scale.setScalar(R*.92);lava.raycast=()=>{};
+    const lo=uAct({upd(dt){const t=this.age,f=t<.4?t/.4:(t>FIELD-.6?Math.max(0,(FIELD-t)/.6):1);lava.material.opacity=.9*f;lava.rotation.z+=dt*.05;
+      for(let q=0;q<3;q++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*R*.9;upE(0,tx+Math.cos(a)*r,ty+.15,tz+Math.sin(a)*r,0,1.4+Math.random()*2.5,0,.6+Math.random()*.4,.8,.2,0xffd080,0xff2a00,-1,1,.85*f)}
+      if(Math.random()<.2)fxFlashLight(tx,ty+1.5,tz,0xff6a1a,6);return t<FIELD}});uAdd(lo,lava);
+    if(own)HZ.push({kind:'lava',x:tx,y:ty,z:tz,R:R*.9,t:FIELD,dps:22,w:W,col});
+    /* 용암탄: 시드로 위치를 정해 멀티에서도 같게 */
+    const rnd=uRng(((p.s|0)||7)*53+11);
+    for(let k=0;k<14;k++){const a=rnd()*6.283,r=3+rnd()*(R-2),gx=tx+Math.cos(a)*r,gz=tz+Math.sin(a)*r,gyy=gY(gx,gz,ty),DL=.7+rnd()*.6;
+      const b=new THREE.Mesh(uGeo('sph',()=>new THREE.SphereGeometry(1,24,16)),new THREE.MeshBasicMaterial({color:0xffb050}));b.scale.setScalar(.35);b.raycast=()=>{};
+      const s0=U3(tx,ty+6,tz),s1=U3(gx,gyy,gz);
+      const ob=uAct({upd(dt){const u=Math.min(1,this.age/DL);b.position.lerpVectors(s0,s1,u);b.position.y+=Math.sin(u*Math.PI)*7;
+        if(Math.random()<.8)upE(0,b.position.x,b.position.y,b.position.z,0,.5,0,.4,.6,.25,0xffd080,0xff3000,-1,1,.9);
+        if(u>=1){uShock(gx,gyy,gz,0xff7a2a,2,.35);upBurst(gx,gyy+.3,gz,18,6,.5,.6,1.5,0xffd090,0xff3000,3,1.4,0);if(own)uHitArea(gx,gyy,gz,2,15,15,W,null);return false}return true}});uAdd(ob,b)}
+  }
+}
+
 const UF=[];
 /* 0 블레이즈: 메테오 */
-UF[0]=(p,own,src)=>ultInferno(p,own,src);
+UF[0]=(p,own,src)=>ultVolcano(p,own,src);
 /* 1 오로라: 세라핌 강림 */
 UF[1]=(p,own,src)=>{
   const col=0x38d9a9,W={n:ULT[1].n,tc:col},P0=posOf(src);
@@ -8910,6 +8975,8 @@ function blzArms(M,PS){
   side('L',1);side('R',-1);
 }
 
+/* 카메라 없는 레이캐스트가 스프라이트에 닿아 오류나는 것 방지 (화염구 등) */
+{const _sr=THREE.Sprite.prototype.raycast;THREE.Sprite.prototype.raycast=function(r,i){if(!r.camera)return;return _sr.call(this,r,i)}}
 /* ═══ 그래비티 무기: 중력 지팡이 (흑요석 지팡이 + 갈고리 머리 + 블랙홀 구슬 + 도는 고리 + 떠다니는 돌) ═══ */
 const GSTAFF=[];
 let _gsDisk=null;
@@ -8953,7 +9020,7 @@ function gravStaff(fp){
   const r1=add(new THREE.TorusGeometry(OR*1.55,.0045,6,40),glowA,0,HY,0),r2=add(new THREE.TorusGeometry(OR*1.35,.0035,6,40),steel,0,HY,0);
   /* 떠다니는 돌 조각 */
   const rocks=[];for(let i=0;i<4;i++){const m=add(typeof rockGeo==='function'?rockGeo(i%6):new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0x2c2433,roughness:.9,flatShading:true,emissive:0x40103a,emissiveIntensity:.6}),0,HY,0);m.scale.setScalar(.012+i%2*.006);rocks.push({m,a:i/4*Math.PI*2,r:OR*2+(i%2)*.025,y:(i-1.5)*.03})}
-  let gl=null;if(!fp)try{gl=vGlow(0xff6bd6,.42,.75);gl.position.set(0,HY,0);if(fp){gl.renderOrder=3}S.add(gl)}catch(_){}
+  let gl=null;if(!fp)try{gl=vGlow(0xff6bd6,.42,.75);gl.position.set(0,HY,0);gl.raycast=()=>{};if(fp){gl.renderOrder=3}S.add(gl)}catch(_){}
   S.userData.orb=new THREE.Vector3(0,HY,0);S.userData.len=L;
   S.userData.tick=t=>{r1.rotation.set(t*2.1,t*1.3,0);r2.rotation.set(1.1,t*-2.6,t*.8);disk.rotation.z=t*1.8;
     rocks.forEach(o=>{const a=o.a+t*1.6;o.m.position.set(Math.cos(a)*o.r,HY+o.y+Math.sin(t*2+o.a)*.012,Math.sin(a)*o.r);o.m.rotation.set(t,t*.7,0)});
@@ -9485,7 +9552,7 @@ function fxDash0(sx,sy,sz,yaw,self){
   else SX.dashWhoosh({x:sx,y:sy,z:sz});
 }
 
-/* ---- 염구(화염구) ---- */
+/* ---- 화염구(화염구) ---- */
 function fxFireballBuild(grp){
   const L=[];
   const mk=(tex,col,size,op)=>{
@@ -9613,7 +9680,7 @@ function detonateFireball(hitPos,isMine){
           r.fl=.24;skDn(r.x,(r.y||0)+1.5,r.z,dmg,dist<=1.5);
           triggerHitFeedback(dist<=1.5);
           const photoIdx=secretMode?pickRandomSecretPhotoIdx():-1;
-          mpSend({t:'hit',to:r.peer,dmg,hd:dist<=1.5?1:0,w:0,wepName:'염구',killerNick:getNick(),victimNick:r.nick||'상대',secretPhoto:secretMode?1:0,photoIdx},r.peer);
+          mpSend({t:'hit',to:r.peer,dmg,hd:dist<=1.5?1:0,w:0,wepName:'화염구',killerNick:getNick(),victimNick:r.nick||'상대',secretPhoto:secretMode?1:0,photoIdx},r.peer);
           igniteT(r);
         }
       }
@@ -9635,7 +9702,7 @@ function updateFireballs(dt){
     const stepDist=fb.speed*dt;
     fbStepVec.copy(fb.dir).multiplyScalar(stepDist);
 
-    fbRay.set(fb.prevPos,fb.dir);
+    fbRay.set(fb.prevPos,fb.dir);fbRay.camera=cam;
     fbRay.far=stepDist+.35;
     const targets=[world];
     if(fb.isMine){
@@ -9905,7 +9972,7 @@ function bBeam(e,acc,dmg,col,after){
 const BSK={
   '돌진':(e,d)=>{if(d<5||d>18)return false;bDash(e,pl.x,pl.z,Math.max(0,Math.min(7,d-3)));return true},
   '아드레날린':(e)=>{e.bRof=5;uPillar(e.x,e.y||0,e.z,0xff7a2f,.8,3,.5,1.5);return true},
-  '염구':(e,d)=>{if(d>40)return false;bProj(e,{spd:34,dmg:24,R:2.6,col:0xff6a1a,size:.3});return true},
+  '화염구':(e,d)=>{if(d>40)return false;bProj(e,{spd:34,dmg:24,R:2.6,col:0xff6a1a,size:.3});return true},
   '응급치료':(e)=>{if(e.hp>e.maxHp*.6)return false;e.hp=Math.min(e.maxHp,e.hp+35);fxBurst(e.x,e.y||0,e.z,0x38d9a9,2.8,false);return true},
   '가호':(e)=>{if(e.hp>e.maxHp*.75)return false;e.hp=Math.min(e.maxHp*1.3,e.hp+30);fxShell(e.x,(e.y||0)+1,e.z,0xffd43b,.6,1.6,.5,.4);return true},
   '수면제':(e,d)=>{if(d>5)return false;bZone(e,e.x,e.z,3.4,.45,8,0x38d9a9,{pillar:false,slow:1.2});return true},
@@ -13640,11 +13707,11 @@ function aBarrage(){
 function skill(i){const c0=cd[i];POP_MUTE=1;POP_LAST='';try{skill0(i)}finally{POP_MUTE=0}if(c0<=0&&cd[i]<=0&&POP_LAST)pop(POP_LAST)}
 function skill0(i){
   if(st!=1||pl.dead||pl.stun>0||cd[i]>0||(mm&&matchState.phase==='intermission'))return;
-  const k=CH[ch].k[i][0],d={돌진:6,아드레날린:16,염구:10,응급치료:17,가호:25,수면제:22,점멸:11,은신:24,폭주:28,되감기:14,시간조작:14,제로아워:28,갈고리:6,회전날:9,추격:22,암벽:12,거신권:11,지룡:26,'번개 도약':8,'뇌전 구체':13,전광:7,뇌운:17,천뢰:26,섬광:12,광휘:9,스펙트럼:18,자리바꿈:12,깜짝상자:13,쇼타임:26,스킬강탈:8,트램펄린:12,생명흡수:24,운석낙하:20,중력강타:10,특이점:22,별똥별:11,성검강림:15,유성탄막:26}[k]||10;
+  const k=CH[ch].k[i][0],d={돌진:6,아드레날린:16,화염구:10,응급치료:17,가호:25,수면제:22,점멸:11,은신:24,폭주:28,되감기:14,시간조작:14,제로아워:28,갈고리:6,회전날:9,추격:22,암벽:12,거신권:11,지룡:26,'번개 도약':8,'뇌전 구체':13,전광:7,뇌운:17,천뢰:26,섬광:12,광휘:9,스펙트럼:18,자리바꿈:12,깜짝상자:13,쇼타임:26,스킬강탈:8,트램펄린:12,생명흡수:24,운석낙하:20,중력강타:10,특이점:22,별똥별:11,성검강림:15,유성탄막:26}[k]||10;
   cd[i]=d;SX.ready(i);SK.cast(k);try{skillCastFx()}catch(_){}
   if(k=='돌진'){const _ox=pl.x,_oy=pl.y,_oz=pl.z;bu.dash=.22;const sy=Math.sin(pl.yaw),cy=Math.cos(pl.yaw);for(let s=0;s<6;s++){const nx=pl.x-sy*.85,nz=pl.z-cy*.85;if(!blk(nx,nz,pl.y)){pl.x=nx;pl.z=nz}else break}fxDash(_ox,_oy,_oz,pl.yaw,true);if(mm)mpSend({t:'fx',k:'dash',a:[+_ox.toFixed(2),+_oy.toFixed(2),+_oz.toFixed(2)],y:+pl.yaw.toFixed(3)});pop('돌진!')}
   else if(k=='아드레날린'){bu.spd=bu.rof=5;pop('아드레날린! (이속·연사 상승)')}
-  else if(k=='염구'){
+  else if(k=='화염구'){
     const origin=new THREE.Vector3(0,-.04,-1.05);
     cam.localToWorld(origin);
     const centerPt=new THREE.Vector3(0,0,-65);
@@ -13652,7 +13719,7 @@ function skill0(i){
     const dir=centerPt.sub(origin).normalize();
     spawnFireballProjectile(origin,dir,myId||'local',true);
     if(mm)mpSend({t:'fireball',o:[+origin.x.toFixed(2),+origin.y.toFixed(2),+origin.z.toFixed(2)],d:[+dir.x.toFixed(3),+dir.y.toFixed(3),+dir.z.toFixed(3)]});
-    pop('초고속 염구 발사!');
+    pop('초고속 화염구 발사!');
   }
   else if(k=='응급치료'){pl.hp=Math.min(100,pl.hp+35);pl.sh=Math.min(100,(pl.sh||0)+25);fxBurst(pl.x,pl.y,pl.z,0x38d9a9,2.8,false);pop('응급치료 +35 HP · 방어막 +25')}
   else if(k=='가호'){pl.sh=30;bu.inv=1.5;fxBurst(pl.x,pl.y,pl.z,0xffd43b,3.4,false);fxShell(pl.x,pl.y+1,pl.z,0xffd43b,.6,1.6,.5,.4);pop('가호! 1.5초 무적 + 방어막 30')}
