@@ -7715,7 +7715,7 @@ const ULT=[
   {n:'사건의 지평선',d:'조준 지점(35m)의 하늘을 갈라 차원 균열을 엶: 1초 뒤부터 반경 8m를 빨아들이고(달리면 탈출 가능) 균열이 열린 동안 초당 22, 4.8초에 닫히며 붕괴 폭발 80.',rng:35},
   {n:'톱날 폭풍',d:'부채꼴로 톱날 7개를 날림(26m) → 되돌아옴. 갈 때·올 때 각 38 피해(한 적당 최대 3회).',rng:26},
   {n:'지각 붕괴',d:'앞쪽 30m에 균열이 번지고 바위 가시가 솟음: 80 피해 + 공중으로 띄움. 균열을 보고 피할 수 있음.',rng:30},
-  {n:'뇌신강림',d:'조준 지점(40m)에 거대한 뇌운 4.5초: 예고 표시 뒤 구름에서 큰 낙뢰 3번(40·40·60)과 반경 8m 연속 낙뢰 10번(각 32), 마지막 대낙뢰 70.',rng:40},
+  {n:'뇌신강림',d:'조준 지점(40m)에 거대한 뇌운 4.5초: 예고 표시 뒤 구름에서 큰 낙뢰 3번(40·40·60)과 반경 28m 연속 낙뢰 40번(각 32), 마지막 대낙뢰 70(반경 8m).',rng:40},
   {n:'태양 심판',d:'조준 지점(45m) 하늘에 금빛 태양 원반이 새겨지고(약 3초 예고) 빛의 창이 땅을 꿰뚫음: 중심 120~외곽 45(반경 6.5m) → 새벽빛 파동이 9m까지 번지며 30 + 밀쳐냄.',rng:45},
   {n:'그랜드 피날레',d:'선물상자를 조준 지점(30m)에 던짐 → 0.6초 흔들리다 폭발(60) + 폭죽탄 12개가 사방으로 튀어 착탄(각 22).',rng:30},
   {n:'강탈의 손',d:'거대한 유령 손을 뻗음(스킬샷 32m). 잡은 적에게 60 피해 + 내 앞으로 끌어오고, 체력 60 흡수 + 5초 피해 증가.',rng:32},
@@ -8345,10 +8345,10 @@ UF[6]=(p,own,src)=>{
 };
 /* 7 볼트: 뇌신강림 */
 UF[7]=(p,own,src)=>{
-  const col=0xffe14d,W={n:ULT[7].n,tc:col},x=p.tx,y=p.ty,z=p.tz,R=8,rng=uRng(p.s),DUR=4.5;
+  const col=0xffe14d,W={n:ULT[7].n,tc:col},x=p.tx,y=p.ty,z=p.tz,R=28,rng=uRng(p.s),DUR=4.5;
   try{SK.stormRumble({x,y,z})}catch(_){}
   const ring=uDecal(x,y,z,R,texWarn(),0xffe14d,.45,DUR+.8,THREE.AdditiveBlending);
-  eteruStorm(x,y,z,h=>{if(own)uHitArea(h.x,h.y,h.z,h.blast?4.2:3.2,h.blast?60:40,24,W,null,3)},3.2);
+  eteruStorm(x,y,z,h=>{if(own)uHitArea(h.x,h.y,h.z,h.blast?7:5,h.blast?60:40,24,W,null,3)},6);
   const strike=(sx,sz,r,dmg,big)=>{const sy=gY(sx,sz,y);
     const w=new THREE.Mesh(uGeo('pl1',()=>new THREE.PlaneGeometry(1,1)),bMat(0xfff080,.0,texWarn()));w.rotation.x=-Math.PI/2;w.position.set(sx,sy+.07,sz);w.scale.set(r*2,r*2,1);
     const pre=big?.7:.42;uFade(w,pre,u=>{w.material.opacity=.35+.6*Math.abs(Math.sin(u*(big?18:12)));const s=r*2*(1.25-.25*u);w.scale.set(s,s,1)});
@@ -8356,8 +8356,8 @@ UF[7]=(p,own,src)=>{
       uShock(sx,sy,sz,col,r*1.4,.35);uGlowBall(sx,sy+.8,sz,0xfff7c0,r*.8,.2);upBurst(sx,sy+.2,sz,big?80:24,big?12:7,.45,.25,.05,0xffffff,col,10,1,0);uDecal(sx,sy,sz,r*.8,texScorch(),0xffffff,.7,3);
       fxFlashLight(sx,sy+2,sz,0xfff2a0,big?26:12);uShake(sx,sz,big?3.5:1.6,big?30:14);try{big?SK.cometBoom(false,{x:sx,y:sy,z:sz}):SK.zapStart({x:sx,y:sy,z:sz})}catch(_){}
       if(own)uHitArea(sx,sy,sz,r,dmg,dmg*.6,W,null,3)})};
-  for(let i=0;i<10;i++){const a=rng()*6.283,r=Math.sqrt(rng())*R*.95;const sx=x+Math.cos(a)*r,sz=z+Math.sin(a)*r;later(.5+i*.36,()=>strike(sx,sz,2.2,32,false))}
-  later(.5+10*.36,()=>strike(x,z,4.5,70,true));
+  for(let i=0;i<40;i++){const a=rng()*6.283,r=Math.sqrt(rng())*R*.95;const sx=x+Math.cos(a)*r,sz=z+Math.sin(a)*r;later(.5+i*.09,()=>strike(sx,sz,3.5,32,false))}
+  later(.5+40*.09,()=>strike(x,z,8,70,true));
 };
 /* 8 루멘: 태양 광선 */
 const UBM=new Map();
@@ -8848,6 +8848,8 @@ function blzAttach(ch){
   const model=THREE.SkeletonUtils.clone(BLZ.tpl);
   const holder=new THREE.Group();holder.scale.setScalar(scl);holder.position.y=-S.minY*scl;if(S.flip)holder.rotation.y=Math.PI;
   holder.add(model);ch.g.add(holder);ch.g.userData.blz=1;
+  /* 수만 개 삼각형 스킨 메쉬에 레이캐스트하면 피격 판정마다 렉 → 판정은 히트박스로만 */
+  model.traverse(o=>{o.raycast=()=>{}});
   const byN={};model.traverse(o=>{if(o.name&&!byN[o.name])byN[o.name]=o});
   const objs=BLZ.J.nodes.map(n=>{const o=byN[blzSan(n.name)];return o&&!o.isMesh?o:null});
   objs.forEach(o=>{if(o)o.matrixAutoUpdate=false});
@@ -8937,11 +8939,24 @@ function blzArmVM(g){
     for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);dm=Math.max(dm,v.distanceTo(mz))}
     const c=new THREE.Vector3();let n=0;for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);if(v.distanceTo(mz)>dm-.08){c.add(v);n++}}c.divideScalar(n||1);
     const ax=c.clone().sub(mz).normalize();let r=0;for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);if(v.distanceTo(mz)>dm-.08)r+=v.clone().sub(c).cross(ax).length()}r=r/(n||1);
-    const L=.6,sm=new THREE.MeshStandardMaterial({color:0x2b2420,roughness:.85,metalness:.05});
-    const sl=new THREE.Mesh(new THREE.CylinderGeometry(r*.98,r*1.18,L,18,1,true),sm);sl.material.side=THREE.DoubleSide;
-    sl.position.copy(c).addScaledVector(ax,L/2-.05);sl.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),ax);sl.frustumCulled=false;sl.raycast=()=>{};sl.renderOrder=2;g.add(sl);
-    const cuff=new THREE.Mesh(new THREE.TorusGeometry(r*1.0,r*.18,8,24),new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:.6,metalness:.3}));
-    cuff.position.copy(c).addScaledVector(ax,-.03);cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ax);cuff.frustumCulled=false;cuff.raycast=()=>{};cuff.renderOrder=2;g.add(cuff);
+    /* 코트 소매: 가죽 질감 + 주름 + 장갑 끝을 덮는 넓은 소맷부리 (원통 느낌 줄이기) */
+    const cv=document.createElement('canvas');cv.width=128;cv.height=256;const x=cv.getContext('2d');
+    x.fillStyle='#2b2019';x.fillRect(0,0,128,256);
+    for(let i=0;i<26;i++){const yy=Math.random()*256,h=6+Math.random()*16;const gr=x.createLinearGradient(0,yy,0,yy+h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.35)');gr.addColorStop(1,'rgba(90,60,40,.18)');x.fillStyle=gr;x.fillRect(0,yy,128,h)}
+    for(let i=0;i<1400;i++){x.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'120,90,60')+','+(Math.random()*.12)+')';x.fillRect(Math.random()*128,Math.random()*256,2,2)}
+    x.strokeStyle='rgba(160,120,70,.55)';x.setLineDash([5,4]);x.lineWidth=1.5;[18,110].forEach(cx=>{x.beginPath();x.moveTo(cx,0);x.lineTo(cx,256);x.stroke()});
+    x.setLineDash([]);x.fillStyle='rgba(150,95,40,.9)';x.fillRect(0,8,128,10);x.fillStyle='rgba(40,25,15,.9)';x.fillRect(0,18,128,3);
+    const tex=new THREE.CanvasTexture(cv);tex.wrapS=THREE.RepeatWrapping;
+    const sm=new THREE.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.78,metalness:.05,side:THREE.DoubleSide});
+    const L=.62,prof=[];for(let i=0;i<=14;i++){const t=i/14,rr=r*(1.32-.22*Math.sin(t*Math.PI*.5)+.07*Math.sin(t*Math.PI*6)+.3*Math.pow(t,1.6));prof.push(new THREE.Vector2(rr,t*L))}
+    const sl=new THREE.Mesh(new THREE.LatheGeometry(prof,22),sm);
+    sl.position.copy(c).addScaledVector(ax,-.06);sl.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),ax);sl.frustumCulled=false;sl.raycast=()=>{};sl.renderOrder=2;g.add(sl);
+    /* 소맷부리: 살짝 벌어진 덧단 + 금속 테 */
+    const cp=[];for(let i=0;i<=6;i++){const t=i/6;cp.push(new THREE.Vector2(r*(1.5-.18*t),t*.07))}
+    const cuff=new THREE.Mesh(new THREE.LatheGeometry(cp,22),new THREE.MeshStandardMaterial({color:0x3a2a1e,roughness:.7,metalness:.1,side:THREE.DoubleSide}));
+    cuff.position.copy(c).addScaledVector(ax,-.08);cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),ax);cuff.frustumCulled=false;cuff.raycast=()=>{};cuff.renderOrder=2;g.add(cuff);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(r*1.5,r*.07,6,28),new THREE.MeshStandardMaterial({color:0x9a6a32,roughness:.35,metalness:.8}));
+    rim.position.copy(c).addScaledVector(ax,-.08);rim.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ax);rim.frustumCulled=false;rim.raycast=()=>{};rim.renderOrder=2;g.add(rim);
   }catch(e){console.warn('sleeve',e)}
   return g;
 }
@@ -9079,6 +9094,7 @@ function ghAttach(ch,cls){
   const model=THREE.SkeletonUtils.clone(st.tpl);
   const holder=new THREE.Group();holder.scale.setScalar(scl);holder.position.y=-S.minY*scl;if(S.flip)holder.rotation.y=Math.PI;
   holder.add(model);ch.g.add(holder);ch.g.userData.blz=1;ch.g.userData.glbCls=cls;
+  model.traverse(o=>{o.raycast=()=>{}});
   const byN={};model.traverse(o=>{if(o.name&&!byN[o.name])byN[o.name]=o});
   const objs=st.J.nodes.map(n=>{const o=byN[blzSan(n.name)];return o&&!o.isMesh?o:null});
   objs.forEach(o=>{if(o)o.matrixAutoUpdate=false});
