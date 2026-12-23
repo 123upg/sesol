@@ -1,5 +1,39 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko"><head><meta charset="utf-8"><script>/* v156: 카카오톡·라인 등 인앱 브라우저는 전체화면/가로 고정을 막아둠 → 기본 브라우저(크롬/사파리)로 자동으로 다시 열기 */
+(function(){
+  try{
+    if(window.top!==window.self)return;
+    var ua=navigator.userAgent||'',url=location.href;
+    var kakao=/KAKAOTALK/i.test(ua),line=/\bLine\//i.test(ua);
+    var other=/NAVER\(inapp|Instagram|FBAN|FBAV|everytimeApp|DaumApps|BAND\//i.test(ua);
+    if(!kakao&&!line&&!other)return;
+    var isAnd=/Android/i.test(ua);
+    var ext=function(){
+      if(kakao){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);return}
+      if(line){location.href=url+(url.indexOf('?')<0?'?':'&')+'openExternalBrowser=1';return}
+      if(isAnd){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme='+(location.protocol==='http:'?'http':'https')+';package=com.android.chrome;end';return}
+    };
+    var k='__inappTried';var tried=false;try{tried=sessionStorage.getItem(k)==='1';sessionStorage.setItem(k,'1')}catch(_){}
+    if(!tried)ext();
+    /* 자동으로 안 넘어가면 안내 + 버튼 */
+    var show=function(){
+      if(document.getElementById('inappBox'))return;
+      var d=document.createElement('div');d.id='inappBox';
+      d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(6,7,11,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font:600 15px/1.5 system-ui,sans-serif;text-align:center;padding:24px';
+      var ios=/iPhone|iPad|iPod/i.test(ua);
+      d.innerHTML='<div style="font-size:20px;font-weight:900">'+(kakao?'카카오톡':'앱')+' 안에서는 전체화면·가로화면이 안 돼요</div>'+
+        '<div style="opacity:.75">'+(ios?'사파리':'크롬')+'에서 열면 전체화면으로 플레이할 수 있어요</div>'+
+        (kakao||line||isAnd?'<button id="inappGo" style="margin-top:6px;padding:14px 26px;border:0;border-radius:10px;background:#ff7a2f;color:#111;font:900 16px system-ui">'+(ios?'사파리':'크롬')+'로 열기</button>':'<div style="opacity:.75">오른쪽 위 ⋯ 메뉴 → "다른 브라우저로 열기"</div>')+
+        '<button id="inappStay" style="padding:10px 20px;border:1px solid rgba(255,255,255,.3);border-radius:10px;background:none;color:#fff;font:600 14px system-ui">그냥 여기서 하기</button>';
+      (document.body||document.documentElement).appendChild(d);
+      var g=document.getElementById('inappGo');if(g)g.onclick=function(e){e.stopPropagation();ext()};
+      document.getElementById('inappStay').onclick=function(e){e.stopPropagation();d.remove()};
+    };
+    var later=function(){if(document.visibilityState==='hidden')return;show()};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(later,tried?0:1200)});else setTimeout(later,tried?0:1200);
+  }catch(_){}
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
