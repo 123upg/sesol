@@ -1066,7 +1066,7 @@ html body #multiKillBanner.on{transform:translate(-50%,-50%) scale(1) skewX(-8de
   background:radial-gradient(ellipse at 50% 40%,#2a1a14 0%,#0d0f15 60%,#07080c 100%);color:#e8ecf4;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;transition:opacity .45s ease}
 #bootLd.out{opacity:0;pointer-events:none}
 #bootLd .bl-sub{font-size:11px;font-weight:900;letter-spacing:.42em;color:#ff7a2f}
-#bootLd .bl-t{font-size:clamp(30px,7vw,54px);font-weight:900;font-style:italic;letter-spacing:-.02em;text-shadow:0 4px 30px rgba(255,122,47,.35)}
+#bootLd .bl-t{font-size:clamp(34px,9vw,60px);font-weight:900;font-style:normal;letter-spacing:.14em;text-shadow:0 4px 30px rgba(255,122,47,.35)}
 #bootLd .bl-bar{width:min(70vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 #bootLd .bl-fill{height:100%;width:3%;border-radius:3px;background:linear-gradient(90deg,#ff5a1f,#ffb347);box-shadow:0 0 14px rgba(255,140,60,.8);transition:width .35s ease}
 #bootLd .bl-msg{font-size:12px;font-weight:700;color:#9aa3b5;min-height:16px}
@@ -1253,7 +1253,7 @@ body.fl-modal .menu-right{display:flex!important}
 @keyframes flArm{50%{filter:brightness(1.35)}}
 .fl-map.armed{outline:3px solid var(--hc);outline-offset:-3px}
 </style>
-</head><body><div id="bootLd"><div class="bl-sub">FALLIGHT</div><div class="bl-t">폴라이트</div><div class="bl-ring"></div><div class="bl-bar"><div class="bl-fill" id="blFill"></div></div><div class="bl-msg" id="blMsg">불러오는 중…</div></div>
+</head><body><div id="bootLd"><div class="bl-t">FALLIGHT</div><div class="bl-msg" id="blMsg">로딩중...</div><div class="bl-bar"><div class="bl-fill" id="blFill"></div></div></div>
 <script>
 (function(){
   var T0=Date.now(),done=false,shown=0;
@@ -1269,7 +1269,7 @@ body.fl-modal .menu-right{display:flex!important}
     requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},500)},180)})})}
   function tick(){if(done)return;var n=0,msg='';for(var i=0;i<steps.length;i++){var ok=false;try{ok=steps[i][1]()}catch(e){}if(ok)n++;else if(!msg)msg=steps[i][0]}
     var p=Math.max(shown,Math.round(100*n/steps.length));var el=Date.now()-T0;if(p<95)p=Math.max(p,Math.min(90,Math.round(el/250)));shown=p;
-    var f=document.getElementById('blFill');if(f)f.style.width=Math.max(3,p)+'%';var m=document.getElementById('blMsg');if(m)m.textContent=msg||'거의 다 됐어요…';
+    var f=document.getElementById('blFill');if(f)f.style.width=Math.max(3,p)+'%';
     if(n===steps.length||el>25000){finish();return}setTimeout(tick,120)}
   setTimeout(tick,60);
 })();
@@ -46327,13 +46327,12 @@ Falling star garden|Open blossoms cast streamers beyond the garden.|480652 ff49b
     mp:'<svg viewBox="0 0 48 48" fill="currentColor"><circle cx="16" cy="16" r="7"/><circle cx="33" cy="17" r="6"/><path d="M3 40c0-8 6-13 13-13s13 5 13 13zM27 40c0-5-2-9-5-11 3-2 6-3 11-3 6 0 12 4 12 14z"/></svg>',
     pr:'<svg viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="11" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="4"/></svg>'};
   const top=(back,h,sub,step)=>`<div class="fl-top">${back?'<button class="fl-back" data-back="'+back+'">뒤로</button>':'<div class="fl-logo"><small>FALLIGHT</small><b>폴라이트</b></div>'}
-     ${h?'<div class="fl-h"><small>'+sub+'</small><b>'+h+'</b></div>':''}${step?'<div class="fl-step">'+step+'</div>':'<div class="fl-card"><div><b class="fl-nick">플레이어</b><span>SEASON 1</span></div></div>'}</div>`;
+     ${h?'<div class="fl-h"><small>'+sub+'</small><b>'+h+'</b></div>':''}${step?'<div class="fl-step">'+step+'</div>':'<div class="fl-card"><div><b class="fl-nick">플레이어</b></div></div>'}</div>`;
   const steps=n=>['모드','영웅','전장'].map((t,i)=>'<em class="'+(i<=n?'on':'')+'">'+(i+1)+'<span> '+t+'</span></em>').join('');
   const flow=el('<div id="flow"></div>');
   /* 홈 */
   flow.appendChild(el(`<div class="fl-scr" id="flHome">${top()}
     <div class="fl-stage"></div>
-    <div class="fl-season">SEASON 1<b>화산의 계절</b></div>
     <div class="fl-menu">
       <button class="fl-mi main" data-go="mode"><b>플레이</b><span>PLAY</span></button>
       <button class="fl-mi" data-tab="settings"><b>설정</b><span>OPTION</span></button>
