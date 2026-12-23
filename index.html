@@ -8996,13 +8996,17 @@ function spawnDummies(){
   const fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw),spots=[];
   const tryAt=(d,a)=>{const ca=Math.cos(a),sa=Math.sin(a),dx=fx*ca-fz*sa,dz=fx*sa+fz*ca,x=pl.x+dx*d,z=pl.z+dz*d;
     try{if(!isPassable(x,z,pl.y))return false;if(!los(pl.x,pl.z,x,z,pl.y+1.4,pl.y+1.2))return false}catch(_){return false}
-    if(spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<3.2))return false;spots.push([x,z,pl.y]);return true};
-  const want=[[7,0],[11,-.35],[11,.35],[17,0],[24,-.2],[30,.15]];
+    if(spots.some(s=>s&&Math.hypot(s[0]-x,s[1]-z)<1.3))return false;spots.push([x,z,pl.y]);return true};
+  /* 12명 영웅 일렬 (눈앞에 가로로) */
+  {const rx=-fz,rz=fx,okP=(x,z)=>{try{return isPassable(x,z,pl.y)&&!spots.some(s=>s&&Math.hypot(s[0]-x,s[1]-z)<1.3)}catch(_){return false}};
+   let bestD=11,bestN=-1;for(const d of[11,9,13,8,15,17]){let n=0;for(let k=0;k<12;k++){const o=(k-5.5)*1.7;if(okP(pl.x+fx*d+rx*o,pl.z+fz*d+rz*o))n++}if(n>bestN){bestN=n;bestD=d}}
+   for(let k=0;k<12;k++){const o=(k-5.5)*1.7;let put=false;for(const dd of[0,1,-1,2,-2,3,-3,4]){const x=pl.x+fx*(bestD+dd)+rx*o,z=pl.z+fz*(bestD+dd)+rz*o;if(okP(x,z)){spots.push([x,z,pl.y]);put=true;break}}if(!put)spots.push(null)}}
+  const want=[];
   want.forEach(([d,a])=>{for(let k=0;k<12;k++){if(tryAt(d*(1-k*.05),a+(k%2?1:-1)*k*.08))break}});
-  for(let k=0;spots.length<6&&k<60;k++)tryAt(6+Math.random()*20,(Math.random()-.5)*2.4);
-  spots.forEach(([x,z,y],i)=>{
-    const cls=i%12,c=mkChar([0xffb020],(i*5+3)%12),mov=i===1||i===4;
-    const e={...c,hv:false,aiHex:0xffb020,x,y,z,bx:x,bz:z,hp:300,maxHp:300,lastHp:300,cd:1,fl:0,ph:0,see:0,lt:0,t:0,dead:0,stun:0,ai:0,P:aiParams(0),aiName:mov?'움직이는 샌드백':'샌드백',
+  for(let k=0;k<12;k++)if(!spots[k]){spots[k]=null;for(let t=0;t<40;t++){const before=spots.length;if(tryAt(6+Math.random()*20,(Math.random()-.5)*2.4)){spots[k]=spots.pop();break}}}
+  spots.forEach((sp,i)=>{if(!sp)return;const[x,z,y]=sp;
+    if(!spots[i])return;const cls=i%12,c=mkChar([0xffb020],i),mov=false;
+    const e={...c,hv:false,aiHex:0xffb020,x,y,z,bx:x,bz:z,hp:300,maxHp:300,lastHp:300,cd:1,fl:0,ph:0,see:0,lt:0,t:0,dead:0,stun:0,ai:0,P:aiParams(0),aiName:(HEROES[HERO_IDS[i]]||{}).name||'샌드백',
       dummy:1,mov,mvA:mov?3:0,mvS:.9+Math.random()*.4,mvP:Math.random()*6,yaw:0};
     c.g.traverse(m=>{if(m.isMesh)m.userData.e=e});c.g.position.set(x,y,z);sc.add(c.g);en.push(e);
   });
