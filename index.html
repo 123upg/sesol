@@ -7257,7 +7257,7 @@ const WP=[
   {hero:4,n:'중력 지팡이',ds:'중력 구체 발사. 폭발 반경 3.2m, 주변 적을 끌어당김.',kind:'proj',mag:6,res:72,cd:.8,dmg:0,hd:0,pel:1,spr:0,rl:2,rc:.02,canAds:false,isGun:true,isKnife:false,proj:{spd:55,g:0,R:3.2,dmg:38,life:1.4,size:.17,pull:1,fx:3,tr:3,sfx:'voidBurst',col:0xff6bd6},tc:0xff6bd6},
   {hero:5,n:'와이어 리퍼',ds:'톱날 원반을 와이어로 13m까지 쏘았다 회수. 와이어 선 위의 적을 모두 베고 내 쪽으로 끌어당김.',kind:'melee',mag:1,res:0,cd:.42,dmg:22,hd:22,pel:1,spr:0,rl:0,rc:.01,canAds:false,isGun:false,isKnife:false,range:13,arc:.72,pull:2.2,whip:{len:13.5,w:1.25},tc:0xff4d5e},
   {hero:6,n:'바위 포',ds:'포물선으로 날아가는 바위. 폭발 반경 2.6m의 큰 피해.',kind:'proj',mag:4,res:48,cd:1,dmg:0,hd:0,pel:1,spr:0,rl:2.2,rc:.03,canAds:false,isGun:true,isKnife:false,proj:{spd:58,g:9,R:2.6,dmg:45,life:2,size:.17,fx:4,tr:4,sfx:'rockBoom',col:0xd9a05b,sp:5},tc:0xd9a05b},
-  {hero:7,n:'아크건',ds:'18m까지 닿는 번개. 직접 맞혀야 하고, 맞은 적 근처 1명에게 튀어 50% 피해.',kind:'hitscan',mag:70,res:840,cd:.12,dmg:2.5,hd:2.5,pel:1,spr:0,rl:1.6,rc:.0008,canAds:false,isGun:true,isKnife:false,range:18,chain:{r:7,k:.5},beam:'bolt',tc:0xffe14d,snd:-2},
+  {hero:7,n:'아크건',ds:'18m까지 닿는 굵은 번개 줄기. 조금 빗나가도 줄기에 걸리면 맞음. 맞은 적 근처 1명에게 튀어 50% 피해.',beamR:.18,kind:'hitscan',mag:70,res:840,cd:.12,dmg:2.5,hd:2.5,pel:1,spr:0,rl:1.6,rc:.0008,canAds:false,isGun:true,isKnife:false,range:18,chain:{r:7,k:.5},beam:'bolt',tc:0xffe14d,snd:-2},
   {hero:8,n:'프리즘 랜스',ds:'정확한 단발 광선. 헤드샷에 강함.',kind:'hitscan',mag:10,res:120,cd:.4,dmg:26,hd:65,pel:1,spr:0,rl:1.7,rc:.02,canAds:true,isGun:true,isKnife:false,beam:1,bw:.022,bl:.18,tc:0xfff3a8,snd:-2},
   {hero:9,n:'컨페티 블래스터',ds:'근거리 산탄. 알록달록한 꽃가루가 퍼짐.',kind:'hitscan',mag:6,res:72,cd:.7,dmg:5,hd:8,pel:11,spr:.05,rl:1.9,rc:.022,canAds:false,isGun:true,isKnife:false,fo:[6,18,.5],tc:0xc0ff3e,snd:1},
   {hero:10,n:'사이펀 카빈',ds:'적중 피해의 25%만큼 내 체력 회복.',kind:'hitscan',mag:28,res:336,cd:.085,dmg:7,hd:17,pel:1,spr:.004,rl:1.4,rc:.0035,canAds:true,isGun:true,isKnife:false,ls:.25,casing:0,tc:0x7c96ff,mfc:0x86a0ff,snd:0},
@@ -7811,6 +7811,19 @@ function heroDmg(t,dmg,w,quiet){
 }
 const entT=e=>e.rem?{r:e,x:e.x,y:e.y||0,z:e.z}:{e,x:e.x,y:e.y||0,z:e.z};
 /* 자동 조준: 화면 중앙에서 각도 ang 이내, 거리 R 이내, 시야 확보된 가장 가까운 적 */
+/* 굵은 빔: 빔 줄기(반지름 r) 안에 몸(반지름 .3)이 걸치면 그 몸으로 이어짐. 화면 각도로 끌어당기는 자동조준이 아니라
+   실제 줄기 두께라서 거리가 멀수록 빗나가는 허용 각도가 작아짐 */
+function heroThick(ray,r,R){
+  const o=ray.origin,d=ray.direction;RC2.set(o,d);RC2.far=R;const wh=RC2.intersectObject(world,true)[0],wall=wh?wh.distance:R;
+  let best=null,bs=1e9;const a=new THREE.Vector3(),e=new THREE.Vector3(0,1.5,0),w0=new THREE.Vector3(),q=new THREE.Vector3(),p=new THREE.Vector3();
+  gTargets().forEach(t=>{a.set(t.x,t.y+.2,t.z);w0.copy(o).sub(a);
+    const B=d.dot(e),C=e.dot(e),D=d.dot(w0),E=e.dot(w0),den=C-B*B;let u=den<1e-8?.5:(E-B*D)/den;u=Math.max(0,Math.min(1,u));
+    q.copy(a).addScaledVector(e,u);const s=d.dot(p.copy(q).sub(o));if(s<.5||s>wall)return;
+    p.copy(o).addScaledVector(d,s);if(p.distanceTo(q)>.3+r)return;
+    if(!los(o.x,o.z,t.x,t.z,o.y,q.y))return;
+    if(s<bs){bs=s;best=q.clone().sub(o).normalize()}});
+  return best;
+}
 function heroLock(ang,R){
   const cp=cam.position,f=heroAimDir(),ca=Math.cos(ang);let best=null,bs=-1;
   gTargets().forEach(t=>{const dx=t.x-cp.x,dy=t.y+1.1-cp.y,dz=t.z-cp.z,d=Math.hypot(dx,dy,dz);if(d>R||d<.3)return;
@@ -11103,7 +11116,7 @@ function aiShoot(e,P,d,dx,dz,now){
   const pel=W.pel||1,spr=(W.spr||0)*d*1.2;let tot=0,head=false,hitAny=false;
   for(let k=0;k<pel;k++){
     const ox_=pel>1?(Math.random()-.5)*spr*2:0,oy_=pel>1?(Math.random()-.5)*spr*1.6:0;
-    const lat=lat0+ox_,vert=vert0+oy_,hit=vis&&Math.abs(lat)<.3&&vert>-1&&vert<.42;
+    const lat=lat0+ox_,vert=vert0+oy_,bR=W.beamR||0,hit=vis&&Math.abs(lat)<.3+bR&&vert>-1-bR&&vert<.42+bR;
     if(hit){const hd=Math.hypot(lat,vert-.55)<.2;if(hd)head=true;tot+=hd?W.hd:W.dmg;hitAny=true}
     if(k<4){const b=hit?new THREE.Vector3(pl.x+(-nz)*lat*.5,pl.y+1.1+vert*.5,pl.z+nx*lat*.5)
         :new THREE.Vector3(ex-e.x+(-nz)*ox_,ey2-ey+oy_,ez-e.z+nx*ox_).normalize().multiplyScalar(Math.min(W.range||95,d+8)).add(o);
@@ -11397,7 +11410,7 @@ function shoot(){
   const lockDir=w.lock?heroLock(w.lock,w.range||40):null;
   for(let k=0;k<w.pel;k++){
     V.set((Math.random()-.5)*totalSpread,(Math.random()-.5)*totalSpread);
-    RC.setFromCamera(V,cam);if(lockDir)RC.ray.direction.copy(lockDir);
+    RC.setFromCamera(V,cam);if(lockDir)RC.ray.direction.copy(lockDir);else if(w.beamR){const _td=heroThick(RC.ray,w.beamR,w.range||40);if(_td)RC.ray.direction.copy(_td)}
     RC.far=w.isKnife?3.2:(w.range||95);
     const hs=RC.intersectObjects(tg,true),h=hs[0];let end;
     if(h){
