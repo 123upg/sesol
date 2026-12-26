@@ -1,40 +1,83 @@
 <!DOCTYPE html>
 <html lang="ko"><head>
-<script>/* v205: 모델·그림 파일 따로 받기 — 한 번 받으면 폰에 저장(Cache Storage)해서 다음부턴 바로 열림. 파일 이름이 내용 해시라 업데이트 땐 바뀐 것만 새로 받음 */
+<script>/* v209: 파일 따로 받기 (2판)
+   - 압축본(gzip)으로 받아서 폰에서 풂: 모양·화질 그대로(무손실), 받는 양만 줄어듦
+   - 메뉴에 꼭 필요한 파일만 먼저 받고 바로 시작. 다른 영웅 모델은 메뉴에 있는 동안 뒤에서 받음 (판은 다 받은 뒤 시작)
+   - 한 번 받은 건 폰(Cache Storage)에 저장 → 다음부터는 받지 않고 폰에서 읽음. 이름이 내용 해시라 업데이트 땐 바뀐 것만 받음 */
 (function(){
-  var M=[["e541a6d8b5e1.jpg","uri","image/jpeg",29441],["da25e17b1068.jpg","uri","image/jpeg",18065],["84ff7015e8ba.jpg","uri","image/jpeg",46208],["51e480658d20.jpg","uri","image/jpeg",47633],["21bde0db2d24.jpg","uri","image/jpeg",43012],["ac2b82d410ea.jpg","uri","image/jpeg",26480],["840a0dec1457.jpg","uri","image/jpeg",34085],["9488f747a27f.jpg","uri","image/jpeg",38072],["e54e0dcf23d5.jpg","uri","image/jpeg",43995],["82bd33bf5e15.jpg","uri","image/jpeg",38542],["f9924b895141.glb","bin","",2875836],["d25f0e77a1ec.bin","b64","",89700],["ec4c585ff631.bin","b64","",89700],["31cef9abdf71.bin","b64","",59800],["7fc72ef875e9.bin","b64","",52986],["91f24d0c2241.bin","b64","",138380],["c492cad75022.jpg","b64","",78183],["561d8d3ae940.jpg","b64","",31393],["5013da947b10.bin","b64","",112760],["dc131d63affa.jpg","b64","",87922],["801fe9603fdf.jpg","b64","",26474],["0aedd1d3e5cd.bin","b64","",58500],["4d0869bd55df.jpg","b64","",170041],["07431e793cac.jpg","b64","",29307],["3a8f21f91509.bin","b64","",108540],["e56544b3730b.jpg","b64","",71891],["6ec8ef8d5ae0.jpg","b64","",24312],["bcfe7ead526a.bin","b64","",156520],["de840a595b4f.jpg","b64","",155087],["cb269ec52a75.jpg","b64","",17870],["4792c61d60e9.bin","b64","",162180],["0334d38cd991.jpg","b64","",150822],["51d20229eb4e.jpg","b64","",40940],["a977a256c3f1.bin","b64","",135260],["19c11eaa0e19.jpg","b64","",100752],["73322b1a7802.jpg","b64","",19849],["34724a13bbe6.bin","b64","",75600],["df47d2bd6166.jpg","b64","",329190],["30d28c9fa552.jpg","b64","",46303],["5fa77dec15fa.bin","b64","",309280],["1b8040130006.jpg","b64","",139659],["5935d0db8df2.jpg","b64","",45806],["eeabc8abaeb6.bin","b64","",313608],["3e001a4dfbd5.jpg","b64","",134531],["33ff5835a2a5.jpg","b64","",39148],["3d3958ebb76f.bin","b64","",213660],["e3efa819a3e0.jpg","b64","",205838],["beeb8b14f28b.jpg","b64","",85887],["1a6ba59622fe.webp","uri","image/webp",23660],["abbd19e92e01.webp","uri","image/webp",24240],["7c82f5d6a88a.webp","uri","image/webp",30568],["25f5df83529f.webp","uri","image/webp",43230],["6ccb15e47677.webp","uri","image/webp",113176],["465eeb11639a.webp","uri","image/webp",67382],["14dbe57371b5.webp","uri","image/webp",24262],["0b67d29a6e49.webp","uri","image/webp",43656],["717266cf732f.webp","uri","image/webp",52414],["229facd7c0ac.webp","uri","image/webp",54602],["6efc49de1768.webp","uri","image/webp",22180],["0ac6168332cf.webp","uri","image/webp",26088],["04c4b2883f94.webp","uri","image/webp",40416],["0bd02b306e6e.webp","uri","image/webp",38566],["ad8c0fcaf2fc.webp","uri","image/webp",33376],["47fdc4b941e1.bin","b64","",20768],["a56f155d685a.webp","uri","image/webp",56168],["87cbf7f8d9e7.bin","b64","",15594],["543e91b60978.webp","uri","image/webp",76216],["62c64caa0dd8.bin","b64","",24544],["842c1c812459.webp","uri","image/webp",29262],["8a2cdeaf7b91.bin","b64","",20296],["1dc548050708.webp","uri","image/webp",41926],["06c3f74ea1a9.bin","b64","",17700],["f9908869bfec.webp","uri","image/webp",59804],["aba8ecdc2a82.bin","b64","",27848],["c6898052d993.webp","uri","image/webp",82208],["e59b8ece2aa7.bin","b64","",13688],["fec7b22e9f85.webp","uri","image/webp",220440],["e0d3c9933967.bin","b64","",16520],["d0827ac7abb0.webp","uri","image/webp",45558],["c9b662c66305.bin","b64","",12204],["bd2842e65248.webp","uri","image/webp",68672],["09662b2c60c1.bin","b64","",27140],["47dc49ff1a19.webp","uri","image/webp",39660],["4cc27e868be5.bin","b64","",13924],["d3a31571e8b2.webp","uri","image/webp",123674],["6d2504392447.bin","b64","",16284],["263158ef3204.webp","uri","image/webp",72804],["55e53fb4412e.glb","bin","",1553492],["9f012d702a7a.glb","bin","",1394868],["4b0690faa5d4.glb","bin","",1189328],["ccf10da0dcd6.glb","bin","",1371128],["eec46e948441.glb","bin","",1411900],["46ee976e8aee.glb","bin","",1583748],["0038cd341ffb.glb","bin","",1132884],["1b1482c50970.glb","bin","",1140460],["bdd5d7f7afd4.glb","bin","",1228100],["12d1f49ec106.glb","bin","",1485260],["1396f476aa61.glb","bin","",2971744]],BASE='a/',CN='fallight-assets-v1';
-  var AS=window.__AS=new Array(M.length),I=window.__ASI={tot:0,got:0,n:M.length,done:0,err:null,net:0,hit:0};
-  for(var k=0;k<M.length;k++)I.tot+=M[k][3];
+  var M=[["e541a6d8b5e1.jpg","uri","image/jpeg",29441,0,"",0],["da25e17b1068.jpg","uri","image/jpeg",18065,0,"",0],["84ff7015e8ba.jpg","uri","image/jpeg",46208,0,"",0],["51e480658d20.jpg","uri","image/jpeg",47633,0,"",0],["21bde0db2d24.jpg","uri","image/jpeg",43012,0,"",0],["ac2b82d410ea.jpg","uri","image/jpeg",26480,0,"",0],["840a0dec1457.jpg","uri","image/jpeg",34085,0,"",0],["9488f747a27f.jpg","uri","image/jpeg",38072,0,"",0],["e54e0dcf23d5.jpg","uri","image/jpeg",43995,0,"",0],["82bd33bf5e15.jpg","uri","image/jpeg",38542,0,"",0],["f9924b895141.glb","bin","",2875836,0,"f9924b895141z.bin",1872713],["d25f0e77a1ec.bin","b64","",89700,0,"d25f0e77a1ecz.bin",58597],["ec4c585ff631.bin","b64","",89700,0,"ec4c585ff631z.bin",74858],["31cef9abdf71.bin","b64","",59800,0,"31cef9abdf71z.bin",26046],["7fc72ef875e9.bin","b64","",52986,0,"7fc72ef875e9z.bin",31160],["91f24d0c2241.bin","b64","",138380,0,"91f24d0c2241z.bin",105929],["c492cad75022.jpg","b64","",78183,0,"c492cad75022z.bin",69211],["561d8d3ae940.jpg","b64","",31393,0,"561d8d3ae940z.bin",15769],["5013da947b10.bin","b64","",112760,0,"5013da947b10z.bin",82580],["dc131d63affa.jpg","b64","",87922,0,"dc131d63affaz.bin",77175],["801fe9603fdf.jpg","b64","",26474,0,"801fe9603fdfz.bin",10888],["0aedd1d3e5cd.bin","b64","",58500,0,"0aedd1d3e5cdz.bin",42402],["4d0869bd55df.jpg","b64","",170041,0,"",0],["07431e793cac.jpg","b64","",29307,0,"07431e793cacz.bin",13112],["3a8f21f91509.bin","b64","",108540,0,"3a8f21f91509z.bin",77448],["e56544b3730b.jpg","b64","",71891,0,"e56544b3730bz.bin",62103],["6ec8ef8d5ae0.jpg","b64","",24312,0,"6ec8ef8d5ae0z.bin",8234],["bcfe7ead526a.bin","b64","",156520,0,"bcfe7ead526az.bin",115033],["de840a595b4f.jpg","b64","",155087,0,"",0],["cb269ec52a75.jpg","b64","",17870,0,"cb269ec52a75z.bin",1127],["4792c61d60e9.bin","b64","",162180,0,"4792c61d60e9z.bin",119125],["0334d38cd991.jpg","b64","",150822,0,"",0],["51d20229eb4e.jpg","b64","",40940,0,"51d20229eb4ez.bin",26620],["a977a256c3f1.bin","b64","",135260,0,"a977a256c3f1z.bin",101943],["19c11eaa0e19.jpg","b64","",100752,0,"",0],["73322b1a7802.jpg","b64","",19849,0,"73322b1a7802z.bin",3831],["34724a13bbe6.bin","b64","",75600,0,"34724a13bbe6z.bin",59335],["df47d2bd6166.jpg","b64","",329190,0,"",0],["30d28c9fa552.jpg","b64","",46303,0,"30d28c9fa552z.bin",8576],["5fa77dec15fa.bin","b64","",309280,0,"5fa77dec15faz.bin",234711],["1b8040130006.jpg","b64","",139659,0,"1b8040130006z.bin",121200],["5935d0db8df2.jpg","b64","",45806,0,"5935d0db8df2z.bin",22520],["eeabc8abaeb6.bin","b64","",313608,0,"eeabc8abaeb6z.bin",210617],["3e001a4dfbd5.jpg","b64","",134531,0,"3e001a4dfbd5z.bin",118084],["33ff5835a2a5.jpg","b64","",39148,0,"33ff5835a2a5z.bin",15313],["3d3958ebb76f.bin","b64","",213660,0,"3d3958ebb76fz.bin",165059],["e3efa819a3e0.jpg","b64","",205838,0,"e3efa819a3e0z.bin",148641],["beeb8b14f28b.jpg","b64","",85887,0,"beeb8b14f28bz.bin",21092],["1a6ba59622fe.webp","uri","image/webp",23660,0,"",0],["abbd19e92e01.webp","uri","image/webp",24240,0,"",0],["7c82f5d6a88a.webp","uri","image/webp",30568,0,"",0],["25f5df83529f.webp","uri","image/webp",43230,0,"",0],["6ccb15e47677.webp","uri","image/webp",113176,0,"",0],["465eeb11639a.webp","uri","image/webp",67382,0,"",0],["14dbe57371b5.webp","uri","image/webp",24262,0,"",0],["0b67d29a6e49.webp","uri","image/webp",43656,0,"",0],["717266cf732f.webp","uri","image/webp",52414,0,"",0],["229facd7c0ac.webp","uri","image/webp",54602,0,"",0],["6efc49de1768.webp","uri","image/webp",22180,0,"",0],["0ac6168332cf.webp","uri","image/webp",26088,0,"",0],["04c4b2883f94.webp","uri","image/webp",40416,0,"",0],["0bd02b306e6e.webp","uri","image/webp",38566,0,"",0],["ad8c0fcaf2fc.webp","uri","image/webp",33376,0,"",0],["47fdc4b941e1.bin","b64","",20768,0,"47fdc4b941e1z.bin",13781],["a56f155d685a.webp","uri","image/webp",56168,0,"",0],["87cbf7f8d9e7.bin","b64","",15594,0,"87cbf7f8d9e7z.bin",9649],["543e91b60978.webp","uri","image/webp",76216,0,"",0],["62c64caa0dd8.bin","b64","",24544,0,"62c64caa0dd8z.bin",17692],["842c1c812459.webp","uri","image/webp",29262,0,"",0],["8a2cdeaf7b91.bin","b64","",20296,0,"8a2cdeaf7b91z.bin",13515],["1dc548050708.webp","uri","image/webp",41926,0,"",0],["06c3f74ea1a9.bin","b64","",17700,0,"06c3f74ea1a9z.bin",12339],["f9908869bfec.webp","uri","image/webp",59804,0,"",0],["aba8ecdc2a82.bin","b64","",27848,0,"aba8ecdc2a82z.bin",16419],["c6898052d993.webp","uri","image/webp",82208,0,"",0],["e59b8ece2aa7.bin","b64","",13688,0,"e59b8ece2aa7z.bin",9637],["fec7b22e9f85.webp","uri","image/webp",220440,0,"",0],["e0d3c9933967.bin","b64","",16520,0,"e0d3c9933967z.bin",10324],["d0827ac7abb0.webp","uri","image/webp",45558,0,"",0],["c9b662c66305.bin","b64","",12204,0,"c9b662c66305z.bin",8784],["bd2842e65248.webp","uri","image/webp",68672,0,"",0],["09662b2c60c1.bin","b64","",27140,0,"09662b2c60c1z.bin",14065],["47dc49ff1a19.webp","uri","image/webp",39660,0,"",0],["4cc27e868be5.bin","b64","",13924,0,"4cc27e868be5z.bin",9929],["d3a31571e8b2.webp","uri","image/webp",123674,0,"",0],["6d2504392447.bin","b64","",16284,0,"6d2504392447z.bin",8722],["263158ef3204.webp","uri","image/webp",72804,0,"",0],["55e53fb4412e.glb","bin","",1553492,1,"55e53fb4412ez.bin",1269121],["9f012d702a7a.glb","bin","",1394868,1,"9f012d702a7az.bin",1115976],["4b0690faa5d4.glb","bin","",1189328,1,"4b0690faa5d4z.bin",921701],["ccf10da0dcd6.glb","bin","",1371128,1,"ccf10da0dcd6z.bin",1120478],["eec46e948441.glb","bin","",1411900,1,"eec46e948441z.bin",1157747],["46ee976e8aee.glb","bin","",1583748,1,"46ee976e8aeez.bin",1327048],["0038cd341ffb.glb","bin","",1132884,1,"0038cd341ffbz.bin",891240],["1b1482c50970.glb","bin","",1140460,1,"1b1482c50970z.bin",887130],["bdd5d7f7afd4.glb","bin","",1228100,1,"bdd5d7f7afd4z.bin",985356],["12d1f49ec106.glb","bin","",1485260,1,"12d1f49ec106z.bin",1222242],["1396f476aa61.glb","bin","",2971744,1,"1396f476aa61z.bin",1967966]],BASE='a/',CN='fallight-assets-v1';
+  /* 항목: [이름, 종류, mime, 크기, 나중에받기, 압축본이름, 압축본크기] */
+  var AS=window.__AS=new Array(M.length);
+  var I=window.__ASI={n:0,done:0,net:0,netGot:0,hit:0,err:null,dn:0,ddone:0,dnet:0,dnetGot:0,dfail:0,fail:[],ds:false,dt:0};
+  var DS=false;try{DS=typeof DecompressionStream==='function'&&!!(new Response(new Blob([new Uint8Array(1)])).body)}catch(_){DS=false}
+  I.ds=DS;
+  var WT={},BOOTED=false,PEND=[];
+  /* 로딩 화면이 끝나면(__ASgo) 나중 파일들을 게임에 넘김 — 그 전엔 받기만 (폰 CPU 는 첫 화면 만드는 데 먼저) */
+  /* 폰에 있던 파일이면(받을 게 없으면) 바로바로, 받는 중이면 하나씩 쉬어 가며 (메뉴가 덜 끊기게) */
+  var pump=function(){if(!PEND.length){pump.on=0;return}pump.on=1;var f=PEND.shift();try{f()}catch(_){}
+    if(!(I.dnet>0)){pump();return}
+    setTimeout(function(){if(window.requestIdleCallback)requestIdleCallback(pump,{timeout:400});else pump()},120)};
+  var later=function(f){PEND.push(f);if(BOOTED&&!pump.on)pump()};
+  window.__ASgo=function(){if(BOOTED)return;BOOTED=true;if(!pump.on)pump()};
+  for(var i0=0;i0<M.length;i0++){if(M[i0][4])I.dn++;else I.n++}
+  window.__ASD=function(k){return {__asd:k}};
+  window.__ASW=function(t,cb){if(t&&t.__asd!=null){var k=t.__asd;(WT[k]=WT[k]||[]).push(cb);if(AS[k]!==undefined)later(function(){fire(k)})}else cb(t)};
+  var fire=function(i){var ws=WT[i];if(!ws)return;delete WT[i];for(var q=0;q<ws.length;q++){try{ws[q](AS[i])}catch(er){console.warn('asset cb',er)}}};
+  window.__ASprio=function(k){var q=window.__ASQ;if(!q)return;var j=q.indexOf(k);if(j>0){q.splice(j,1);q.unshift(k)}};
   var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
   var toStr=function(blob,strip){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){var s=fr.result;res(strip?s.slice(s.indexOf(',')+1):s)};fr.onerror=function(){rej(fr.error)};fr.readAsDataURL(blob)})};
-  async function body(resp,e){   /* 받으면서 진행률 */
-    if(!resp.body||!resp.body.getReader){var b=await resp.blob();I.got+=e[3];return b}
-    var rd=resp.body.getReader(),parts=[],n=0;
-    for(;;){var x=await rd.read();if(x.done)break;parts.push(x.value);n+=x.value.length;I.got+=x.value.length}
-    if(n!==e[3])I.got+=e[3]-n;
+  async function readBody(resp,add){
+    if(!resp.body||!resp.body.getReader){var b=await resp.blob();add(b.size);return b}
+    var rd=resp.body.getReader(),parts=[];
+    for(;;){var x=await rd.read();if(x.done)break;parts.push(x.value);add(x.value.length)}
     return new Blob(parts);
   }
-  async function one(e,i,cache){
-    var url=BASE+e[0],blob=null;
-    if(cache){try{var hit=await cache.match(url);if(hit){blob=await hit.blob();if(blob.size===e[3]){I.got+=e[3];I.hit++}else blob=null}}catch(_){blob=null}}
-    for(var t=0;!blob;t++){
-      try{var r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
-        if(cache){try{cache.put(url,r.clone()).catch(function(){})}catch(_){}}
-        var g0=I.got;blob=await body(r,e);if(blob.size!==e[3]){I.got=g0;blob=null;throw new Error('크기 불일치')}I.net++;
-      }catch(err){I.err=String(err&&err.message||err);if(t>=4)throw err;await sleep(500*Math.pow(2,t))}
+  async function fromNet(e,def){
+    var z=DS&&e[5],url=BASE+(z?e[5]:e[0]);
+    for(var t=0;;t++){
+      var g=0,add=function(n){g+=n;if(def)I.dnetGot+=n;else I.netGot+=n};
+      try{
+        var r=await fetch(url,def?{priority:'low'}:undefined);if(!r.ok)throw new Error('HTTP '+r.status);
+        var blob=def?await r.blob():await readBody(r,add),raw=blob;if(def)add(blob.size);
+        if(z){var h=new Uint8Array(await blob.slice(0,2).arrayBuffer());
+          if(h[0]===0x1f&&h[1]===0x8b)raw=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob()}
+        if(raw.size!==e[3])throw new Error('크기 불일치');
+        return raw;
+      }catch(err){if(def)I.dnetGot-=g;else I.netGot-=g;I.err=String(err&&err.message||err);if(t>=4)throw err;await sleep(500*Math.pow(2,t))}
     }
-    var mime=e[2]||'application/octet-stream';
-    if(e[1]==='bin')AS[i]=new Uint8Array(await blob.arrayBuffer());
-    else AS[i]=await toStr(new Blob([blob],{type:mime}),e[1]==='b64');
-    I.done++;
+  }
+  async function one(i,cache,have,def){
+    var e=M[i],url=BASE+e[0],blob=null;
+    if(cache&&have[e[0]]){try{var hit=await cache.match(url);if(hit){blob=await hit.blob();if(blob.size===e[3])I.hit++;else blob=null}}catch(_){blob=null}
+      if(!blob){var nb=(DS&&e[5])?e[6]:e[3];if(def)I.dnet+=nb;else I.net+=nb}}
+    if(!blob){
+      blob=await fromNet(e,def);
+      if(cache){try{cache.put(url,new Response(blob,{headers:{'Content-Type':e[2]||'application/octet-stream'}})).catch(function(){})}catch(_){}}
+    }
+    var v=(e[1]==='bin')?new Uint8Array(await blob.arrayBuffer()):await toStr(new Blob([blob],{type:e[2]||'application/octet-stream'}),e[1]==='b64');
+    AS[i]=v;
+    if(def)later(function(){fire(i)});
   }
   window.__ASP=(async function(){
     var cache=null;try{if(window.caches)cache=await caches.open(CN)}catch(_){cache=null}
-    var q=M.map(function(e,i){return i}),run=async function(){while(q.length){var i=q.shift();await one(M[i],i,cache)}};
-    var W=[];for(var w=0;w<6;w++)W.push(run());
-    await Promise.all(W);I.err=null;
-    /* 지금 목록에 없는 옛 파일은 정리 */
-    if(cache)setTimeout(function(){cache.keys().then(function(ks){var keep={};M.forEach(function(e){keep[e[0]]=1});ks.forEach(function(rq){var f=rq.url.split('/').pop();if(!keep[f])cache.delete(rq)})}).catch(function(){})},8000);
+    var have={};if(cache){try{var ks=await cache.keys();for(var j=0;j<ks.length;j++)have[ks[j].url.split('/').pop()]=1}catch(_){}}
+    var core=[],def=[];
+    for(var i=0;i<M.length;i++){var e=M[i],nb=(DS&&e[5])?e[6]:e[3];
+      if(e[4]){def.push(i);if(!have[e[0]])I.dnet+=nb}else{core.push(i);if(!have[e[0]])I.net+=nb}}
+    window.__ASQ=def;
+    var runC=async function(){while(core.length){var i=core.shift();await one(i,cache,have,false);I.done++}};
+    var Wc=[];for(var w=0;w<6;w++)Wc.push(runC());
+    await Promise.all(Wc);I.err=null;
+    /* 나중 파일: 바로 이어서 받되(낮은 우선순위) 게임에는 로딩 화면이 끝난 뒤 넘김. 실패해도 게임은 계속 (그 영웅만 기본 모델) */
+    setTimeout(function(){window.__ASgo()},25000);
+    window.__ASPd=(async function(){
+      for(var g=0;g<300&&document.readyState==='loading';g++)await sleep(100);
+      var runD=async function(){while(def.length){var i=def.shift();try{await one(i,cache,have,true)}catch(err){I.dfail++;I.fail.push(i);console.warn('asset later',M[i][0],err)}I.ddone++;if(I.ddone>=I.dn)I.dt=Date.now()}};
+      var Wd=[];for(var w=0;w<4;w++)Wd.push(runD());
+      await Promise.all(Wd);
+      /* 지금 목록에 없는 옛 파일은 정리 */
+      if(cache)setTimeout(function(){cache.keys().then(function(ks){var keep={};M.forEach(function(e){keep[e[0]]=1});ks.forEach(function(rq){var f=rq.url.split('/').pop();if(!keep[f])cache.delete(rq)})}).catch(function(){})},8000);
+    })();
   })();
   window.__ASfail=function(e){try{var m=document.getElementById('blMsg');if(m)m.innerHTML='파일을 받지 못했어요. 인터넷 연결을 확인해 주세요.<br><button type="button" style="margin-top:12px;padding:8px 18px;border-radius:8px;border:0;font-weight:800" onclick="location.reload()">다시 시도</button>'}catch(_){}};
   window.__ASP.catch(function(e){window.__ASfail(e)});
@@ -1300,21 +1343,21 @@ body.noads #ba:not(.hud-edit-target){display:none!important}</style>
 (function(){
   var T0=Date.now(),done=false,shown=0;
   var steps=[
-    ['파일 받는 중…',function(){var I=window.__ASI;return !I||I.done>=I.n}],
+    ['불러오는 중…',function(){var I=window.__ASI;return !I||I.done>=I.n}],
     ['그래픽 엔진 준비 중…',function(){return !!window.THREE&&!!window.THREE.WebGLRenderer}],
     ['게임 불러오는 중…',function(){return typeof hsModel==='function'&&typeof skill==='function'}],
     ['맵 만드는 중…',function(){try{return typeof world!=='undefined'&&world.children.length>0&&CITY_OK===true}catch(e){return false}}],
-    ['영웅 모델 불러오는 중…',function(){try{return (typeof BLZ==='undefined'||BLZ.ready)&&(typeof GH==='undefined'||!GH[4]||GH[4].ready)}catch(e){return true}}],
+    ['영웅 모델 불러오는 중…',function(){try{return (typeof BLZ==='undefined'||BLZ.ready)&&(typeof GH==='undefined'||!GH[4]||GH[4].ready||GH[4].defer)}catch(e){return true}}],
     ['글꼴 불러오는 중…',function(){return !document.fonts||document.fonts.status==='loaded'}],
     ['영웅 화면 준비 중…',function(){try{return !!(HS&&HS.hero)}catch(e){return true}}]
   ];
-  function finish(){if(done)return;done=true;var el=document.getElementById('bootLd');if(!el)return;document.getElementById('blFill').style.width='100%';
+  function finish(){if(done)return;done=true;try{window.__ASgo&&window.__ASgo()}catch(_){}var el=document.getElementById('bootLd');if(!el)return;document.getElementById('blFill').style.width='100%';
     requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},500)},180)})})}
   function tick(){if(done)return;var n=0,msg='';for(var i=0;i<steps.length;i++){var ok=false;try{ok=steps[i][1]()}catch(e){}if(ok)n++;else if(!msg)msg=steps[i][0]}
-    var I=window.__ASI,ad=!I||I.done>=I.n;if(!ad){T0=Date.now();var mb=function(b){return (b/1048576).toFixed(1)};msg=(I.err?'다시 받는 중… ':'파일 받는 중… ')+mb(I.got)+' / '+mb(I.tot)+' MB';var m0=document.getElementById('blMsg');if(m0)m0.textContent=msg;var f0=document.getElementById('blFill');shown=Math.round(70*I.got/Math.max(1,I.tot));if(f0)f0.style.width=Math.max(3,shown)+'%';setTimeout(tick,120);return}
+    var I=window.__ASI,ad=!I||I.done>=I.n;if(!ad){T0=Date.now();var mb=function(b){return (b/1048576).toFixed(1)};if(I.net>0){msg=(I.err?'다시 받는 중… ':'처음 한 번만 받아요 · ')+mb(Math.min(I.netGot,I.net))+' / '+mb(I.net)+' MB';shown=Math.round(70*Math.min(1,I.netGot/Math.max(1,I.net)))}else{msg='불러오는 중…';shown=Math.round(70*I.done/Math.max(1,I.n))}var m0=document.getElementById('blMsg');if(m0)m0.textContent=msg;var f0=document.getElementById('blFill');if(f0)f0.style.width=Math.max(3,shown)+'%';setTimeout(tick,120);return}
     var p=Math.max(shown,Math.round(100*n/steps.length));var el=Date.now()-T0;if(p<95)p=Math.max(p,Math.min(90,Math.round(el/250)));shown=p;
     var f=document.getElementById('blFill');if(f)f.style.width=Math.max(3,p)+'%';
-    if(n===steps.length||el>25000){finish();return}setTimeout(tick,120)}
+    var m1=document.getElementById('blMsg');if(m1&&msg&&m1.textContent!==msg)m1.textContent=msg;if(n===steps.length||el>25000){finish();return}setTimeout(tick,120)}
   setTimeout(tick,60);
 })();
 </script>
@@ -6657,6 +6700,37 @@ function mapBuild(id){
   return MAPC[id]={id,def,MG:ras.MG,IV:ras.IV,base:ras.IV.length,sky:tex,env,b,E};
 }
 let mapLoadEl=null;
+/* v209: 아직 받는 중인 영웅 모델이 있으면 판 시작을 잠깐 미룸 (판 도중에 받지 않게) */
+function asLeft(){const I=window.__ASI;if(!I||!I.dn)return false;if(I.ddone<I.dn)return true;
+  /* 다 받았어도 모델 만드는 중이면 조금 더 (최대 6초 · 못 받은 건 빼고) */
+  if(I.dt&&Date.now()-I.dt>6000)return false;
+  try{for(const k in GH){const st=GH[k];if(st&&!st.ready&&!(st.asd!=null&&I.fail&&I.fail.indexOf(st.asd)>=0))return true}}catch(_){}
+  return false}
+let asWaitEl=null,asWaitFn=null;
+function asWait(fn,label){
+  if(!asLeft())return false;
+  asWaitFn=fn;const t0=performance.now();
+  if(!asWaitEl){asWaitEl=document.createElement('div');asWaitEl.id='asWait';
+    asWaitEl.style.cssText='position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:rgba(6,8,12,.72)';
+    asWaitEl.innerHTML='<div style="min-width:240px;max-width:86vw;background:rgba(14,17,26,.97);color:#fff;border-radius:14px;padding:18px 20px;font:700 14px sans-serif;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)">'
+      +'<div id="asWt" style="font-size:15px"></div><div id="asWs" style="margin-top:6px;font-size:11px;font-weight:600;color:#9aa3b5">처음 한 번만 받아요 · 다음부터는 바로 시작돼요</div>'
+      +'<div style="margin:12px 0 4px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden"><div id="asWb" style="height:100%;width:3%;background:linear-gradient(90deg,#ff5a1f,#ffb347)"></div></div>'
+      +'<div style="display:flex;gap:10px;justify-content:center;margin-top:12px"><button type="button" id="asWgo" style="display:none;padding:9px 22px;border:0;border-radius:9px;font-weight:900;background:#ff7a2f;color:#fff">시작</button>'
+      +'<button type="button" id="asWx" style="padding:9px 18px;border:0;border-radius:9px;font-weight:800;background:rgba(255,255,255,.12);color:#fff">취소</button></div></div>';
+    document.body.appendChild(asWaitEl);
+    asWaitEl.addEventListener('click',e=>e.stopPropagation());
+    $('asWx').onclick=e=>{e.stopPropagation();asWaitFn=null;asWaitEl.style.display='none'};
+    $('asWgo').onclick=e=>{e.stopPropagation();const f=asWaitFn;asWaitFn=null;asWaitEl.style.display='none';if(f)try{f()}catch(er){console.warn('start',er)}};
+  }
+  asWaitEl.style.display='flex';$('asWgo').style.display='none';$('asWgo').textContent=label||'시작';
+  const mb=b=>(b/1048576).toFixed(1);
+  const tick=()=>{if(!asWaitFn||asWaitEl.style.display==='none')return;const I=window.__ASI;
+    if(asLeft()){$('asWt').textContent=I.ddone<I.dn?'다른 영웅 모델 받는 중… '+mb(Math.min(I.dnetGot,I.dnet))+' / '+mb(I.dnet)+' MB':'영웅 모델 준비 중…';
+      $('asWb').style.width=Math.max(3,Math.round(100*(I.dnet>0?Math.min(1,I.dnetGot/I.dnet):I.ddone/I.dn)))+'%';setTimeout(tick,150);return}
+    if(performance.now()-t0<4000&&!I.dfail){const f=asWaitFn;asWaitFn=null;asWaitEl.style.display='none';if(f)try{f()}catch(er){console.warn('start',er)}return}
+    $('asWt').textContent=I.dfail?'일부 모델을 못 받았어요 (그 영웅은 기본 모습)':'준비 완료!';$('asWb').style.width='100%';$('asWgo').style.display='inline-block'};
+  tick();return true;
+}
 function mapLoading(on,txt){
   if(!mapLoadEl){mapLoadEl=document.createElement('div');mapLoadEl.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:rgba(8,10,16,.88);color:#fff;padding:14px 22px;border-radius:12px;font:700 15px sans-serif;display:none;pointer-events:none';document.body.appendChild(mapLoadEl)}
   mapLoadEl.textContent=txt||'맵 생성 중…';mapLoadEl.style.display=on?'block':'none';
@@ -9886,17 +9960,17 @@ function gsVM(g){
   const orb=st.userData.orb.clone().applyMatrix4(st.matrix);g.userData.mz=orb;g.userData.staff=st;
   return g;
 }
-const PIERROT_GLB_B64=__AS[87];
-const LUMEN_GLB_B64=__AS[88];
-const AURORA_GLB_B64=__AS[89];
-const ASTRA_GLB_B64=__AS[90];
-const STEALER_GLB_B64=__AS[91];
-const TERRA_GLB_B64=__AS[92];
-const RAIL_GLB_B64=__AS[93];
-const GHOST_GLB_B64=__AS[94];
-const CHRONO_GLB_B64=__AS[95];
-const VOLT_GLB_B64=__AS[96];
-const GRAVITY_GLB_B64=__AS[97];
+const PIERROT_GLB_B64=__ASD(87);
+const LUMEN_GLB_B64=__ASD(88);
+const AURORA_GLB_B64=__ASD(89);
+const ASTRA_GLB_B64=__ASD(90);
+const STEALER_GLB_B64=__ASD(91);
+const TERRA_GLB_B64=__ASD(92);
+const RAIL_GLB_B64=__ASD(93);
+const GHOST_GLB_B64=__ASD(94);
+const CHRONO_GLB_B64=__ASD(95);
+const VOLT_GLB_B64=__ASD(96);
+const GRAVITY_GLB_B64=__ASD(97);
 /* ═══ GLB 영웅 2: 그래비티 (직접 만든 모델 · 자동 리깅 → 절차 포즈를 Mixamo 뼈대로 옮겨서 움직임) ═══ */
 const GH={},GH_GUNGEO=new Map();
 function ghEye(mat,tex,k){
@@ -9909,6 +9983,7 @@ function ghEye(mat,tex,k){
 }
 function ghLoad(cls,b64,opt){
   const st=GH[cls]={tpl:null,S:null,J:null,ready:false,opt:opt||{}};
+  if(b64&&b64.__asd!=null&&window.__ASW){st.defer=1;st.asd=b64.__asd;window.__ASW(b64,d=>{if(GH[cls]===st&&d)ghLoad(cls,d,opt)});return}
   setTimeout(()=>{try{
     const u=(b64 instanceof Uint8Array)?b64:(()=>{const s=atob(b64),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a})();
     const jl=new DataView(u.buffer,u.byteOffset).getUint32(12,true),J=JSON.parse(new TextDecoder().decode(u.subarray(20,20+jl)));
@@ -12071,13 +12146,13 @@ async function enterLandscapeMode(){
 
 if($('gameTitleBtn'))$('gameTitleBtn').onclick=e=>{e.stopPropagation();onTitleTap()};
 if($('gp'))$('gp').onclick=e=>{
-  e.stopPropagation();PRACTICE=true;
+  e.stopPropagation();if(asWait(()=>{const b=$('gp');if(b)b.click()}))return;PRACTICE=true;
   aud();mpStop();applyMap(MAP_SEL);reset();st=1;if($('ov'))$('ov').hidden=true;syncBackBtn();pop('연습장 · 샌드백을 맞혀 보세요');warmSoon();gameIntro('PRACTICE · 연습장');
   if(LO)enterLandscapeMode();
   if(!matchMedia('(pointer:coarse)').matches)lock();
 };
 if($('go'))$('go').onclick=e=>{
-  e.stopPropagation();PRACTICE=false;
+  e.stopPropagation();if(asWait(()=>{const b=$('go');if(b)b.click()}))return;PRACTICE=false;
   aud();mpStop();applyMap(MAP_SEL);reset();st=1;if($('ov'))$('ov').hidden=true;syncBackBtn();try{kfResetLife()}catch(_){}vsForSolo();warmSoon();
   if(LO)enterLandscapeMode();
   if(!matchMedia('(pointer:coarse)').matches)lock();
@@ -15259,6 +15334,7 @@ function hsModel(i){
   c.g.traverse(m=>{if(!m.isMesh)return;const ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(mt=>{if(mt&&mt.envMap){mt.envMap=null;mt.needsUpdate=true}})});
   if(c.olM)c.olM.visible=false;HS.sc.add(c.g);HS.hero=c;HS.i=i;HS.spin=1;HS.fireT=1.2;
   const col=new THREE.Color(CH[i].c);HS.rim.color.copy(col);HS.rim2.color.copy(col).lerp(new THREE.Color(1,1,1),.5);
+  try{const st=GH[i],pend=!!(st&&st.defer&&!st.ready);const h=document.querySelector('#hsStage .hs-hint');if(h)h.textContent=pend?'모델 받는 중… (처음 한 번만)':'↔ 드래그해서 돌려보기';document.querySelectorAll('.fl-feat small').forEach(e=>{e.textContent=pend?'모델 받는 중… (처음 한 번만)':'선택된 영웅'});if(pend&&window.__ASprio)window.__ASprio(st.asd)}catch(_){}
 }
 function hsLoop(now){
   requestAnimationFrame(hsLoop);
@@ -47168,5 +47244,8 @@ Falling star garden|Open blossoms cast streamers beyond the garden.|480652 ff49b
   if(hp){const o=hsPick;hsPick=function(){const r=o.apply(this,arguments);try{feat();syncPick()}catch(_){}return r}}
   show('home');
 })();
+/* v209: 방 만들기·들어가기 전에 영웅 모델 다 받았는지 */
+(function(){for(const n of ['hostRoom','joinRoomByCode']){const o=window[n];if(typeof o!=='function'||o.__asw)continue;
+  const f=function(){const a=arguments,t=this;if(asWait(()=>o.apply(t,a),'계속'))return;return o.apply(t,a)};f.__asw=1;window[n]=f}})();
 </script>
 </body></html>
