@@ -10479,7 +10479,7 @@ const fxFl=document.createElement('div'),fxSp=document.createElement('div');
 let fxFlA=0,fxSpA=0,fxFovKick=0;
 function fxFlash(col,a){fxFl.style.background='radial-gradient(circle at 50% 50%,'+col[0]+' 0%,'+col[1]+' 100%)';fxFlA=Math.max(fxFlA,a)}
 
-function deepFree(o,tex){try{o.traverse(c=>{const g=c.geometry;if(g&&!c.isSprite&&g.dispose&&!(g.userData&&g.userData.keep))g.dispose();if(tex){const ms=c.material?(Array.isArray(c.material)?c.material:[c.material]):[];ms.forEach(m=>{for(const k of['map','alphaMap','emissiveMap']){const t=m&&m[k];if(t&&t.isCanvasTexture&&!(t.userData&&t.userData.keep))t.dispose()}})}})}catch(_){}}
+function deepFree(o,tex){try{o.traverse(c=>{if(c.isSkinnedMesh&&c.skeleton&&c.skeleton.boneTexture){try{c.skeleton.dispose()}catch(_){}}const g=c.geometry;if(g&&!c.isSprite&&g.dispose&&!(g.userData&&g.userData.keep))g.dispose();if(tex){const ms=c.material?(Array.isArray(c.material)?c.material:[c.material]):[];ms.forEach(m=>{for(const k of['map','alphaMap','emissiveMap']){const t=m&&m[k];if(t&&t.isCanvasTexture&&!(t.userData&&t.userData.keep))t.dispose()}})}})}catch(_){}}
 function fxClear(){
   fxP.forEach(o=>{o.s.visible=false});
   for(let i=fxT.length-1;i>=0;i--){const e=fxT[i];sc.remove(e.m);try{e.m.traverse(o=>{if(o.geometry&&!o.isSprite&&!(o.geometry.userData&&o.geometry.userData.keep))o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose&&m.dispose())}})}catch(_){}}
@@ -13178,7 +13178,7 @@ function handleMsg(fromId,d){
       r.colHex=colHex;r.nameCss=nameCss;applyCharColor(r,colHex);
       if(r.tagEl)r.tagEl.style.color=nameCss;
     }
-    if(r.nameSpan&&d.cls!==undefined&&r.cls!==+d.cls){r.cls=+d.cls;if(r.heroId!==undefined&&r.heroId!==((+d.cls)%12+12)%12){const nc=mkChar([r.colHex],+d.cls);applyCharColor(nc,r.colHex);try{warmSoonMP()}catch(_){}const pp=r.g.position.clone(),ry=r.g.rotation.y,vis=r.g.visible;sc.remove(r.g);nc.g.traverse(m=>{if(m.isMesh)m.userData.e=r});nc.g.position.copy(pp);nc.g.rotation.y=ry;nc.g.visible=vis;sc.add(nc.g);Object.assign(r,{g:nc.g,ms:nc.ms,animTick:nc.animTick,heroId:nc.heroId,setOutline:nc.setOutline,olM:nc.olM,body:nc.body,head:nc.head,L:nc.L,R:nc.R,armL:nc.armL,armR:nc.armR})}r.nameSpan.textContent=(matchCfg.mode==='6v6'?`[${rTeam==='red'?'RED':'BLUE'}] ${r.nick}`:r.nick)+clsLabel(r.cls)}
+    if(r.nameSpan&&d.cls!==undefined&&r.cls!==+d.cls){r.cls=+d.cls;if(r.heroId!==undefined&&r.heroId!==((+d.cls)%12+12)%12){const nc=mkChar([r.colHex],+d.cls);applyCharColor(nc,r.colHex);try{warmSoonMP()}catch(_){}const pp=r.g.position.clone(),ry=r.g.rotation.y,vis=r.g.visible;sc.remove(r.g);try{deepFree(r.g)}catch(_){}nc.g.traverse(m=>{if(m.isMesh)m.userData.e=r});nc.g.position.copy(pp);nc.g.rotation.y=ry;nc.g.visible=vis;sc.add(nc.g);Object.assign(r,{g:nc.g,ms:nc.ms,animTick:nc.animTick,heroId:nc.heroId,setOutline:nc.setOutline,olM:nc.olM,body:nc.body,head:nc.head,L:nc.L,R:nc.R,armL:nc.armL,armR:nc.armR})}r.nameSpan.textContent=(matchCfg.mode==='6v6'?`[${rTeam==='red'?'RED':'BLUE'}] ${r.nick}`:r.nick)+clsLabel(r.cls)}
     r.tx=d.x;r.ty=d.y;r.tz=d.z;r.tyaw=d.yaw;r.team=rTeam;rpPush(r,d);
     if(!isHost&&d.map!=null&&sender===peerIdOf(roomCode)&&sanitizeMap(d.map)!==curMap){matchCfg.map=sanitizeMap(d.map);applyMap(matchCfg.map);flow();mpSpawn();pop('맵: '+MAPNAMES[curMap])}
     if(!isHost&&matchCfg.mode==='1v1'&&d.sub&&(d.sub==='point')!==(matchCfg.sub==='point')){matchCfg.sub=d.sub==='point'?'point':'tdm';if(matchCfg.sub==='point'&&matchState.timer<=60)matchState.timer=300}
@@ -15329,17 +15329,36 @@ function hs3d(){
 }
 function hsModel(i){
   if(!hs3d())return;
-  if(HS.hero){HS.sc.remove(HS.hero.g);HS.hero.g.traverse(m=>{if(m.material&&m.material.dispose)m.material.dispose()})}
+  if(HS.hero){const og=HS.hero.g;HS.sc.remove(og);og.traverse(m=>{if(m.material&&m.material.dispose)m.material.dispose()});try{deepFree(og)}catch(_){}}
+  HS.prevI=HS.i;
   let c=null;try{c=mkCharHero([CH[i].c],i)}catch(e){console.warn('hero preview',e);return}
   c.g.traverse(m=>{if(!m.isMesh)return;const ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(mt=>{if(mt&&mt.envMap){mt.envMap=null;mt.needsUpdate=true}})});
-  if(c.olM)c.olM.visible=false;HS.sc.add(c.g);HS.hero=c;HS.i=i;HS.spin=1;HS.fireT=1.2;
+  if(c.olM)c.olM.visible=false;try{hsTexOwn(c,i)}catch(e){console.warn('hs tex',e)}HS.sc.add(c.g);HS.hero=c;HS.i=i;HS.spin=1;HS.fireT=1.2;
   const col=new THREE.Color(CH[i].c);HS.rim.color.copy(col);HS.rim2.color.copy(col).lerp(new THREE.Color(1,1,1),.5);
   try{const st=GH[i],pend=!!(st&&st.defer&&!st.ready);const h=document.querySelector('#hsStage .hs-hint');if(h)h.textContent=pend?'모델 받는 중… (처음 한 번만)':'↔ 드래그해서 돌려보기';document.querySelectorAll('.fl-feat small').forEach(e=>{e.textContent=pend?'모델 받는 중… (처음 한 번만)':'선택된 영웅'});if(pend&&window.__ASprio)window.__ASprio(st.asd)}catch(_){}
 }
+/* v210: 미리보기 전용 텍스처 복사본 (같은 그림 공유 · GPU 에 올리는 것만 따로) — 지금·직전 영웅 것만 유지 */
+function hsTexOwn(c,i){
+  const M=HS.tc||(HS.tc=new Map());
+  const isImg=im=>!!im&&((typeof ImageBitmap!=='undefined'&&im instanceof ImageBitmap)||(typeof HTMLImageElement!=='undefined'&&im instanceof HTMLImageElement));
+  c.g.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
+    for(const m of ms){if(!m)continue;
+      for(const k in m){const t=m[k];if(!t||!t.isTexture||k==='envMap'||t.isRenderTargetTexture||t.isDataTexture||t.isCanvasTexture||t.isCompressedTexture||t.isVideoTexture||t.isDepthTexture||t.isCubeTexture||t.isData3DTexture||t.isDataArrayTexture)continue;
+        const im=t.image,ld=t.version>0&&isImg(im)&&im.complete!==false;
+        if(ld?(im.width|0)<256:(im&&!isImg(im)))continue;
+        let e=M.get(t);if(!e){let cl=null;try{cl=t.clone()}catch(_){cl=null}if(!cl)continue;
+          /* 아직 그림이 안 들어온 텍스처(처음 보는 영웅의 무기 그림 등): 들어오면 그때 올림 */
+          if(!ld){cl.version=0;(HS.tp||(HS.tp=[])).push([t,cl])}
+          e={cl,h:new Set()};M.set(t,e)}
+        e.h.add(i);m[k]=e.cl}}});
+  const keep=new Set([i,HS.prevI]);
+  for(const [t,e] of M){for(const h of [...e.h])if(!keep.has(h))e.h.delete(h);if(!e.h.size){try{e.cl.dispose()}catch(_){}M.delete(t)}}
+}
 function hsLoop(now){
+  if(HS.tp&&HS.tp.length)for(let j=HS.tp.length-1;j>=0;j--){const o=HS.tp[j][0];if(o.version>0&&o.image&&o.image.complete!==false){HS.tp[j][1].needsUpdate=true;HS.tp.splice(j,1)}}
   requestAnimationFrame(hsLoop);
   const ov=$('ov');
-  if(ov&&ov.hidden){HS.hid=(HS.hid||0)+1;if(HS.R&&HS.hid>90){try{HS.sc.remove(HS.hero.g);HS.R.dispose();HS.R.forceContextLoss()}catch(_){}HS.R=null;HS.hero=null;HS.i=-1;
+  if(ov&&ov.hidden){HS.hid=(HS.hid||0)+1;if(HS.R&&HS.hid>90){try{HS.sc.remove(HS.hero.g);HS.R.dispose();HS.R.forceContextLoss()}catch(_){}HS.R=null;HS.hero=null;HS.i=-1;HS.tc=null;HS.tp=null;HS.prevI=-1;
       const old=$('hsCv');if(old){const nc=document.createElement('canvas');nc.id='hsCv';old.replaceWith(nc)}}return}
   HS.hid=0;if(HS.R===null&&ov){hsModel(Math.max(0,ch|0))}
   if(!HS.R||!HS.hero||!ov)return;
