@@ -1303,7 +1303,7 @@ body.noads #ba:not(.hud-edit-target){display:none!important}</style>
     ['파일 받는 중…',function(){var I=window.__ASI;return !I||I.done>=I.n}],
     ['그래픽 엔진 준비 중…',function(){return !!window.THREE&&!!window.THREE.WebGLRenderer}],
     ['게임 불러오는 중…',function(){return typeof hsModel==='function'&&typeof skill==='function'}],
-    ['맵 만드는 중…',function(){try{return typeof world!=='undefined'&&world.children.length>0}catch(e){return false}}],
+    ['맵 만드는 중…',function(){try{return typeof world!=='undefined'&&world.children.length>0&&CITY_OK===true}catch(e){return false}}],
     ['영웅 모델 불러오는 중…',function(){try{return (typeof BLZ==='undefined'||BLZ.ready)&&(typeof GH==='undefined'||!GH[4]||GH[4].ready)}catch(e){return true}}],
     ['글꼴 불러오는 중…',function(){return !document.fonts||document.fonts.status==='loaded'}],
     ['영웅 화면 준비 중…',function(){try{return !!(HS&&HS.hero)}catch(e){return true}}]
@@ -6569,6 +6569,44 @@ MK.city=function(){
 return{TK,TT,TN,ML,rasterize,layoutTemple,layoutNeon,MK,PR};
 })();
 const {TK,rasterize,layoutTemple,layoutNeon,MK}=MAPKIT;
+/* v208: 맵 텍스처 저장소. 처음 한 번 합성한 픽셀(색·거칠기·노멀·발광)을 압축해 폰(Cache Storage)에 두고,
+   다음 접속부터는 합성 대신 저장본을 씀 (폰에서 맵마다 2초쯤 걸리던 멈춤 → 짧게). 픽셀은 그대로(무손실). */
+const TX_VER='4af53cb08852',TX_CN='fallight-tex-v1',TX_PFX='https://fallight.local/tx/',TXC=new Map(),TXP={},TXU={};let TXCTX=null;
+const txOK=()=>{try{return !!(window.caches&&window.CompressionStream&&window.DecompressionStream)}catch(_){return false}};
+const txKey=(ns,nm,args)=>TX_PFX+TX_VER+'/'+ns+'.'+nm+'/'+encodeURIComponent(JSON.stringify(args));
+const txManK=id=>'tsweep_txm_'+TX_VER+'_'+id;
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('tsweep_txm_')&&!k.startsWith('tsweep_txm_'+TX_VER+'_'))localStorage.removeItem(k)}}catch(_){}
+function txReady(id,lim){
+  if(TXP[id])return TXP[id];
+  let keys=[];try{keys=JSON.parse(localStorage.getItem(txManK(id))||'[]')}catch(_){}
+  const st={used:0};
+  const work=(async()=>{if(!txOK()||!keys.length)return;const c=await caches.open(TX_CN);
+    if(!txReady._pr){txReady._pr=1;c.keys().then(ks=>ks.forEach(r=>{if(r.url.startsWith(TX_PFX)&&!r.url.startsWith(TX_PFX+TX_VER+'/'))c.delete(r).catch(()=>{})})).catch(()=>{})}
+    await Promise.all(keys.map(async k=>{try{if(TXC.has(k))return;const res=await c.match(k);if(!res||!res.body)return;
+      const ab=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),dv=new DataView(ab);
+      if(ab.byteLength<16||dv.getUint32(0,true)!==0x31305854)return;const S=dv.getUint32(4,true),fl=dv.getUint32(8,true),n=S*S*4;let o=16;
+      if(ab.byteLength!==16+n*((fl&1)?4:3))return;
+      const take=()=>{const a=new Uint8ClampedArray(ab.slice(o,o+n));o+=n;return a};
+      const A=take(),RM=take(),NM=take(),E=(fl&1)?take():null;
+      if(!st.used)TXC.set(k,{S,H:null,A,RM,NM,E})}catch(_){}}))})().catch(()=>{});
+  const p=Promise.race([work,new Promise(r=>setTimeout(r,lim||3500))]);p.st=st;return TXP[id]=p;
+}
+function txBuild(id,fn){
+  const prev=TXCTX;TXCTX=id;const U=TXU[id]||(TXU[id]=new Set());
+  try{return fn()}finally{TXCTX=prev;
+    try{if(TXP[id])TXP[id].st.used=1;if(U.size)localStorage.setItem(txManK(id),JSON.stringify([...U]))}catch(_){}
+    for(const k of [...TXC.keys()])if(U.has(k))TXC.delete(k)}
+}
+function txStore(key,res){
+  if(!txOK()||!res||!res.A||!res.RM||!res.NM||!res.S)return;
+  try{const S=res.S,n=S*S*4;if(res.A.length!==n||res.RM.length!==n||res.NM.length!==n||(res.E&&res.E.length!==n))return;
+    const parts=[new Uint32Array([0x31305854,S,res.E?1:0,0]),res.A.slice(),res.RM.slice(),res.NM.slice()];if(res.E)parts.push(res.E.slice());
+    setTimeout(()=>{caches.open(TX_CN).then(c=>c.put(new Request(key),new Response(new Blob(parts).stream().pipeThrough(new CompressionStream('gzip'))))).catch(()=>{})},400)}catch(_){}
+}
+try{for(const NS of ['TT','TN']){const O=MAPKIT[NS];if(!O)continue;for(const nm of Object.keys(O)){const f=O[nm];if(typeof f!=='function')continue;
+  O[nm]=function(){const args=[...arguments],key=txKey(NS,nm,args);if(TXCTX!=null&&TXU[TXCTX])TXU[TXCTX].add(key);
+    const hit=TXC.get(key);if(hit){TXC.delete(key);return hit}
+    const res=f.apply(this,arguments);txStore(key,res);return res}}}}catch(e){console.warn('tx wrap',e)}
 
 /* ═══════════ 맵 시스템: 전환 · 환경(하늘/안개/조명) · 스폰 정의 ═══════════ */
 const MAPNAMES=['도심 전장','잊혀진 신전','네온 골목'];
@@ -6623,13 +6661,14 @@ function mapLoading(on,txt){
   if(!mapLoadEl){mapLoadEl=document.createElement('div');mapLoadEl.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:rgba(8,10,16,.88);color:#fff;padding:14px 22px;border-radius:12px;font:700 15px sans-serif;display:none;pointer-events:none';document.body.appendChild(mapLoadEl)}
   mapLoadEl.textContent=txt||'맵 생성 중…';mapLoadEl.style.display=on?'block':'none';
 }
+{const _mb0=mapBuild;mapBuild=function(id){return MAPC[id]||txBuild(id,()=>_mb0(id))}}
 function mapPreload(id,done){
   id=sanitizeMap(id);if(!id||MAPC[id]){if(done)done();return}
   mapLoading(true,MAPNAMES[id]+' 생성 중… (처음 한 번만)');
-  setTimeout(()=>{try{mapBuild(id)}catch(e){console.warn('map build',e)}mapLoading(false);if(done)done()},60);
+  setTimeout(()=>{txReady(id).then(()=>{try{mapBuild(id)}catch(e){console.warn('map build',e)}mapLoading(false);if(done)done()})},60);
 }
 function applyMap(id){
-  id=sanitizeMap(id);if(id===curMap)return true;
+  id=sanitizeMap(id);if(id===0&&!CITY_OK)cityNow();if(id===curMap)return true;
   try{gearClear()}catch(_){}
   let M=null;if(id){try{M=mapBuild(id)}catch(e){console.warn('map build',e);id=0}}
   if(!MAP0ENV){
@@ -6785,7 +6824,8 @@ function mgInstallMap(gltf){
 }
 function mgBuildCityMap(){try{MK.env=mapEnv;MK.ANI=Math.min(8,GQ_P.an,ren.capabilities.getMaxAnisotropy());map0Group.add(MK.city());mapGlbLoaded=true}catch(err){console.warn('city build',err);mgBuildFallbackMap()}}
 try{mapLoading(true,'도심 전장 생성 중…')}catch(_){}
-setTimeout(()=>{mgBuildCityMap();try{mapLoading(false)}catch(_){}},30);
+let CITY_OK=false;function cityNow(){if(CITY_OK)return;CITY_OK=true;try{txBuild(0,()=>mgBuildCityMap())}finally{try{mapLoading(false)}catch(_){}}}
+setTimeout(()=>{txReady(0,2000).then(cityNow)},30);
 
 const GC={};
 const BG=(w,h,l)=>{const k='b'+w+'_'+h+'_'+l;return GC[k]=GC[k]||new THREE.BoxGeometry(w,h,l)};
