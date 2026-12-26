@@ -8444,6 +8444,7 @@ function warmUp(hids){
       for(const u of [.02,.12,.25,.38,.5,.62,.75,.88])try{fx.update(u*D)}catch(_){}
       fx.group.traverse(o=>{o.visible=true});G.add(fx.group);kill.push(()=>{try{fx.dispose()}catch(_){}});
     }catch(e){console.warn('warm fx',n,e)}}
+  if(hids.indexOf(10)>=0)try{padGeos();padTexMat();padTexCol()}catch(e){console.warn('warm pad',e)}
   if(!WARM_BASE){WARM_BASE=true;
     try{if(!UPS.length)upInit();for(const S of UPS)if(S.P.parent!==sc)sc.add(S.P)}catch(_){}
     try{const sg=uGeo('sph',()=>new THREE.SphereGeometry(1,24,16)),pg=uGeo('pl1',()=>new THREE.PlaneGeometry(1,1));
@@ -9577,6 +9578,8 @@ function blzBuild(u,J,jl,done){
 {let n=0;const iv=setInterval(()=>{n++;if(n>40)clearInterval(iv);try{if(BLZ.ready&&HS&&HS.hero&&HS.i===0&&!HS.hero.g.userData.blz){hsModel(0);clearInterval(iv)}}catch(_){}},500)}
 
 /* 1인칭: 블레이즈는 GLB 모델의 오른팔(건틀릿)을 그대로 씀 · 손바닥에서 불이 나감 */
+/* v212: 블레이즈 1인칭 팔을 오른쪽 아래로 (펼친 손이 조준점 옆을 덜 가리게) */
+const BLZ_VMO0=[.13,-.12,0];
 function blzArmVM(g){
   const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
   const geo=new THREE.BufferGeometry();
@@ -9585,9 +9588,9 @@ function blzArmVM(g){
   geo.setAttribute('uv',new THREE.BufferAttribute(dec(BLZ_ARM.u,Float32Array),2));
   geo.setIndex(new THREE.BufferAttribute(dec(BLZ_ARM.i,Uint16Array),1));
   /* 카메라 기준 좌표 → 무기 그룹(gun: 위치 .2,-.19,-.45 · 배율 .8) 기준 */
-  geo.translate(-.2,.19,.45);geo.scale(1.25,1.25,1.25);geo.computeBoundingSphere();
+  geo.translate(-.2,.19,.45);geo.scale(1.25,1.25,1.25);const BO=window.BLZ_VMO||BLZ_VMO0;geo.translate(BO[0],BO[1],BO[2]);geo.computeBoundingSphere();
   const m=new THREE.Mesh(geo,BLZ.armMat);m.frustumCulled=false;m.raycast=()=>{};m.renderOrder=2;g.add(m);
-  const z=BLZ_ARM.mz;g.userData.mz=new THREE.Vector3((z[0]-.2)*1.25,(z[1]+.19)*1.25,(z[2]+.45)*1.25);
+  const z=BLZ_ARM.mz;g.userData.mz=new THREE.Vector3((z[0]-.2)*1.25+BO[0],(z[1]+.19)*1.25+BO[1],(z[2]+.45)*1.25+BO[2]);
   /* 손바닥 불씨 */
   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow(),color:0xff8a2a,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}));
   gl.scale.setScalar(.09);gl.position.copy(g.userData.mz);gl.renderOrder=3;g.add(gl);g.userData.palm=gl;
@@ -9753,6 +9756,9 @@ delete SPR_VM[0];
 (function(){const A={"1":[[[0.565,0.457],[0.466,0.437]]],"2":[[[0.258,0.478],[0.372,0.352]],[[0.742,0.478],[0.628,0.352]]],"3":[null,[[0.6,0.47],[0.515,0.42]]],"5":[null,[[0.75,0.62],[0.63,0.47]]],"7":[[[0.66,0.74],[0.555,0.565]]],"8":[[[0.6,0.75],[0.48,0.457]]],"9":[[[0.585,0.55],[0.57,0.3]]],"10":[[[0.735,0.8],[0.69,0.49]]]},T={"1":{"ox":0.3,"oy":0.22,"aimD":0.55},"2":{"aimR":0.45,"aimT":0.15,"aimD":0.5},"9":{"aimK":0},"10":{"aimR":0.45,"aimT":1.0,"oy":0.35,"aimD":0.45}};
   for(const h in A){const c=SPR_VM[h];if(!c)continue;A[h].forEach((ab,i)=>{const q=c.pieces[i];if(ab&&q){q.ab=ab[0];q.af=ab[1]}})}
   for(const h in T){const c=SPR_VM[h];if(c)Object.assign(c,T[h])}})();   /* v197: 블레이즈는 그림 대신 실제 3D 팔 (blzArmVM) */
+/* v212: 1인칭 자리 손보기 — 오로라: 입체 판을 옆으로 돌리지 않음(돌리면 총이 구겨져 보였음) · 레일: 톱이 조준점 오른쪽 아래로 · 스틸러: 조금 오른쪽 · 아스트라: 가운데 쪽으로, 칼끝은 조준점 옆에 */
+(function(){const T={"1":{"aimY":0},"5":{"aimT0":0,"oy":0.2},"10":{"aimFix":[0.26,0.025,-0.47]},"11":{"aimFix":[0,-0.22,0],"ox":-0.04,"oy":0.22,"hwMin":2.167}};
+  for(const h in T){const c=SPR_VM[h];if(c)Object.assign(c,T[h])}})();
 /* ===== v190 1인칭 그림 입체화: 깊이 격자(그림에서 추정한 깊이) + 법선맵 조명 + 3D 흔들림 =====
    그림 한 장을 평평한 판 대신, 화면에서는 원래 그림과 똑같이 보이지만 실제로는 손·팔은 가깝고 총구는 먼
    입체 판으로 바꿈. 흔들림·반동은 판을 3D 로 돌리고 밀어서 가까운 곳과 먼 곳이 다르게 움직이고,
@@ -9811,7 +9817,7 @@ function rlZAt(D,q){let U=null,V=null,Z=null;return(fx,fy)=>{try{if(!U){U=_rlB(D
    돌림·굴림을 먼저 조금씩 쓰고, 모자라면 그림을 가운데 쪽으로 조금 옮김. 화면 비율(폰)마다 한 번만 계산해 둠. */
 const _rlA0=[0,0,0];
 function rlAim(q,cfg,RL,lx,ly,Wi,Hi,D,hh){
-  const B=q.ab,F=q.af;if(!B||!F||cfg.aimK===0)return _rlA0;
+  const AF=q.aimFix||cfg.aimFix;if(AF)return AF;const B=q.ab,F=q.af;if(!B||!F||cfg.aimK===0)return _rlA0;
   const key=(lx/Hi).toFixed(3)+'|'+(ly/Hi).toFixed(3)+'|'+(Wi/Hi).toFixed(3),C=q._aim||(q._aim={});if(C[key])return C[key];
   const zp=RL?RL.zp:1,zb=RL&&RL.zAt?RL.zAt(B[0],B[1]):zp,zf=RL&&RL.zAt?RL.zAt(F[0],F[1]):zp;
   const g=(n,d)=>cfg[n]==null?d:cfg[n],Ym=RL?g('aimY',.26):0,Rm=g('aimR',.3),Tm=g('aimT',.5),wy=g('aimWy',.03),wr=g('aimWr',.05),wt=g('aimWt',.12),dmin=g('aimD',.25);   /* dmin: 총구가 조준점에 이만큼(hh 단위)은 떨어져 있게 — 조준점 가림 방지 */
@@ -9819,11 +9825,12 @@ function rlAim(q,cfg,RL,lx,ly,Wi,Hi,D,hh){
     const pr=(u,v,z)=>{const x0=(L+Wi*u)*z-X0,y0=(ly-Hi*v)*z-Y0,z0=-D*z-Z0,x=x0*cr-y0*sr,y=x0*sr+y0*cr,X=X0+x*cy+z0*sy,Y=Y0+y,Z=Z0-x*sy+z0*cy;return[X*D/-Z,Y*D/-Z]};
     const b=pr(B[0],B[1],zb),a=pr(F[0],F[1],zf),dx=a[0]-b[0],dy=a[1]-b[1],n=Math.hypot(dx,dy)*Math.hypot(a[0],a[1])||1;
     if(dx*-a[0]+dy*-a[1]<=0)return 9;return Math.abs(dx*-a[1]-dy*-a[0])/n+wy*Math.abs(yw)+wr*Math.abs(rl)+wt*Math.abs(tx)+2*Math.max(0,dmin-Math.hypot(a[0],a[1])/hh)};
-  let best=[0,0,0],bv=ev(0,0,0);
+  const T0=g('aimT0',-Tm),T1=g('aimT1',Tm),ct=v=>Math.max(T0,Math.min(T1,v));
+  let best=[0,0,ct(0)],bv=ev(ct(0),0,0);
   const scan=(t0,t1,ts,y0,y1,ys,r0,r1,rs)=>{for(let tx=t0;tx<=t1+1e-9;tx+=ts)for(let yw=y0;yw<=y1+1e-9;yw+=ys)for(let rl=r0;rl<=r1+1e-9;rl+=rs){const v=ev(tx,yw,rl);if(v<bv){bv=v;best=[yw,rl,tx]}}};
-  scan(-Tm,Tm,.05,-Ym,Ym,Ym>0?.02:1,-Rm,Rm,.02);
+  scan(T0,T1,.05,-Ym,Ym,Ym>0?.02:1,-Rm,Rm,.02);
   const [by,br,bt]=best,cl=(v,m)=>Math.max(-m,Math.min(m,v));
-  scan(cl(bt-.05,Tm),cl(bt+.05,Tm),.0125,cl(by-.02,Ym),cl(by+.02,Ym),Ym>0?.005:1,cl(br-.02,Rm),cl(br+.02,Rm),.005);
+  scan(ct(bt-.05),ct(bt+.05),.0125,cl(by-.02,Ym),cl(by+.02,Ym),Ym>0?.005:1,cl(br-.02,Rm),cl(br+.02,Rm),.005);
   const k=g('aimK',1),r=[best[0]*k,best[1]*k,best[2]*k];C[key]=r;return r;
 }
 function rlPiece(S,cfg,q,i,m,hh,hw,Hi,Wi,an,sx,sy,zs,rX,rY,rZ,rke,D){
@@ -9899,7 +9906,7 @@ function sprVMUpdate(hg,w,fired,dt){
   gun.updateMatrix();
   const g0=sprRlGen(w),gp=gun.position,gr=gun.rotation,z0=-R[2];
   const dX=gp.x-R[0]-g0[4],dY=gp.y-R[1]-g0[0],dZ=gp.z-R[2]-(rl>0?g0[0]*.35:0),rX=gr.x-g0[1],rY=gr.y-g0[3],rZ=gr.z-g0[2];
-  const fov=cam.fov*Math.PI/180,D=.4,hh=D*Math.tan(fov/2),hw=hh*cam.aspect;
+  const fov=cam.fov*Math.PI/180,D=.4,hh=D*Math.tan(fov/2),hw0=hh*cam.aspect,hw=cfg.hwMin?Math.max(hw0,cfg.hwMin*hh):hw0;
   let Hi=2*hh*(cfg.s||.8);Hi*=Math.min(1,2*hw/(Hi*cfg.aspect));const Wi=Hi*cfg.aspect,an=cfg.anc==null?1:cfg.anc;
   const sx=Math.max(-.12*Wi,Math.min(.12*Wi,(dX-rY*.18)/z0*D)),sy=Math.min(.1*Hi,(dY+rX*.18)/z0*D),zs=Math.max(.96,Math.min(1.06,z0/(z0-dZ*.5)));
   const rk=(rl>0&&w.rl)?Math.sin(Math.PI*Math.min(1,Math.max(0,1-rl/w.rl))):0,rke=rk*rk*(3-2*rk);
@@ -13257,7 +13264,7 @@ function handleMsg(fromId,d){
       else if(d.k==='acom'&&Array.isArray(d.o)&&Array.isArray(d.d))aComet(new THREE.Vector3(+d.o[0],+d.o[1],+d.o[2]),new THREE.Vector3(+d.d[0],+d.d[1],+d.d[2]),false,d.s?1:0);
       else if(d.k==='asw'&&Array.isArray(d.p))aSwordRain(+d.p[0],+d.p[1],+d.p[2],false);
       else if(d.k==='pad'&&Array.isArray(d.p))gPad(+d.p[0],+d.p[1],+d.p[2],false,sender);
-      else if(d.k==='padhit'&&Array.isArray(d.p))gPadFx(+d.p[0],+d.p[1],+d.p[2]);
+      else if(d.k==='padhit'&&Array.isArray(d.p))gPadHitR(+d.p[0],+d.p[1],+d.p[2]);
       else if(d.k==='fist'&&Array.isArray(d.p))gFist(+d.p[0],+d.p[1],+d.p[2],+d.y||0,false);
       else if(d.k==='drake'&&Array.isArray(d.p)&&Array.isArray(d.d))gDrake(+d.p[0],+d.p[1],+d.p[2],+d.d[0],+d.d[1],+d.l||12,false);
       else if(d.k==='vdash'&&Array.isArray(d.a)&&Array.isArray(d.b))gVDash(+d.a[0],+d.a[1],+d.a[2],+d.b[0],+d.b[1],+d.b[2]);
@@ -14762,24 +14769,79 @@ function gStealFx(a,b,c1){const C=c1||0x5c7cfa;
   fxRing(a.x,a.y,a.z,C,.2,1.8,.3);fxRing(b.x,b.y,b.z,0xffffff,.8,.2,.3);
   SK.siphonOut(a);SK.siphonIn(b,.2);
 }
+/* v212: 스틸러 트램펄린 — 금속 틀·다리·용수철 + 검은 매트(빛 무늬가 돎) + 네온 테두리 + 올라가는 빛 고리
+   밟으면 매트가 쑥 들어갔다 튀어 오르고 번쩍. 모양(지오메트리)·무늬는 한 번만 만들어 같이 씀, 재질은 미리 예열된 종류만 씀 */
+const PAD_C=0x4dabf7;
+function padGeoMerge(list){let n=0;for(const g of list)n+=g.index?g.index.count:g.attributes.position.count;
+  const P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;
+  for(const g0 of list){const g=g0.index?g0.toNonIndexed():g0;P.set(g.attributes.position.array,o);N.set(g.attributes.normal.array,o);o+=g.attributes.position.count*3;if(g!==g0)g.dispose();g0.dispose()}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.computeBoundingSphere();G.userData.keep=1;return G}
+function padGeos(){return uGeo('padV212',()=>{
+  const R=1.08,Y=.36,fr=[],sp=[];
+  const r1=new THREE.TorusGeometry(R,.055,8,44);r1.rotateX(Math.PI/2);r1.translate(0,Y,0);fr.push(r1);
+  const r2=new THREE.TorusGeometry(R,.028,6,44);r2.rotateX(Math.PI/2);r2.translate(0,.08,0);fr.push(r2);
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2+Math.PI/6,cx=Math.cos(a)*R,cz=Math.sin(a)*R;
+    const lg=new THREE.CylinderGeometry(.034,.042,Y,6);lg.translate(cx,Y/2,cz);fr.push(lg);
+    const ft=new THREE.CylinderGeometry(.075,.085,.035,8);ft.translate(cx,.018,cz);fr.push(ft)}
+  const L=.16,turns=4,rr=.025,pts=[];for(let k=0;k<=48;k++){const u=k/48,a=u*turns*Math.PI*2;pts.push(new THREE.Vector3(u*L,Math.cos(a)*rr,Math.sin(a)*rr))}
+  const hel=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.009,4,false);
+  for(let i=0;i<20;i++){const a=i/20*Math.PI*2,g=hel.clone();g.rotateY(-a);g.translate(Math.cos(a)*.875,Y-.006,Math.sin(a)*.875);sp.push(g)}hel.dispose();
+  const K=g=>{g.userData.keep=1;return g};
+  const mat=new THREE.CircleGeometry(.9,44);mat.rotateX(-Math.PI/2);
+  const ov=new THREE.CircleGeometry(.88,44);ov.rotateX(-Math.PI/2);
+  const rim=new THREE.TorusGeometry(.9,.024,6,56);rim.rotateX(Math.PI/2);
+  const pl=new THREE.PlaneGeometry(1,1);pl.rotateX(-Math.PI/2);
+  const col=new THREE.CylinderGeometry(.84,.84,1.3,32,1,true);col.translate(0,.65,0);
+  return {fr:padGeoMerge(fr),sp:padGeoMerge(sp),mat:K(mat),ov:K(ov),rim:K(rim),pl:K(pl),col:K(col),Y}})}
+const padTexMat=()=>uTex('padMat2',256,256,(x)=>{x.translate(128,128);const W='rgba(255,255,255,';x.lineCap='round';x.lineJoin='round';
+  x.strokeStyle=W+'.95)';x.lineWidth=5;x.beginPath();x.arc(0,0,121,0,6.283);x.stroke();
+  x.strokeStyle=W+'.75)';x.lineWidth=7;for(let i=0;i<20;i++){const a=i/20*6.283;x.beginPath();x.arc(0,0,104,a+.05,a+.2);x.stroke()}
+  x.strokeStyle=W+'.3)';x.lineWidth=2;x.beginPath();x.arc(0,0,88,0,6.283);x.stroke();
+  x.lineWidth=6;for(let i=0;i<6;i++){x.save();x.rotate(i/6*6.283);x.strokeStyle=W+'.85)';x.beginPath();x.moveTo(-15,-72);x.lineTo(0,-58);x.lineTo(15,-72);x.stroke();
+    x.strokeStyle=W+'.45)';x.beginPath();x.moveTo(-10,-50);x.lineTo(0,-41);x.lineTo(10,-50);x.stroke();x.restore()}
+  const g=x.createRadialGradient(0,0,0,0,0,30);g.addColorStop(0,W+'1)');g.addColorStop(.5,W+'.45)');g.addColorStop(1,W+'0)');x.fillStyle=g;x.beginPath();x.arc(0,0,30,0,6.283);x.fill();
+  x.strokeStyle=W+'.8)';x.lineWidth=3;x.beginPath();x.arc(0,0,22,0,6.283);x.stroke()});
+const padTexCol=()=>uTex('padCol',4,128,(x)=>{const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.55,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(255,255,255,1)');x.fillStyle=g;x.fillRect(0,0,4,128)});
+const padBA=o=>new THREE.MeshBasicMaterial(Object.assign({color:PAD_C,transparent:true,side:THREE.DoubleSide,depthWrite:false,forceSinglePass:true,blending:THREE.AdditiveBlending},o));
 function gPad(x,y,z,mine,own){
-  const g=new THREE.Group(),B=c=>new THREE.MeshBasicMaterial({color:c});
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.2,.2,24),new THREE.MeshLambertMaterial({color:0x2b2f3a}));base.position.y=.1;g.add(base);
-  const top=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.12,24),B(0x4dabf7));top.position.y=.26;g.add(top);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.07,8,28),B(0xffd43b));ring.rotation.x=Math.PI/2;ring.position.y=.2;g.add(ring);
-  const gl=vGlow(0x4dabf7,3.4,.35);gl.position.y=.3;g.add(gl);
-  g.position.set(x,y,z);sc.add(g);
-  GR.pads.push({g,top,x,y,z,mine,own,t:0,bt:0,cd:0,hit:new Map()});
+  const G=padGeos(),g=new THREE.Group(),bed=new THREE.Group(),spr=new THREE.Group();
+  g.add(new THREE.Mesh(G.fr,new THREE.MeshLambertMaterial({color:0x363c48})));
+  spr.add(new THREE.Mesh(G.sp,new THREE.MeshLambertMaterial({color:0xc6cfdb})));g.add(spr);
+  bed.add(new THREE.Mesh(G.mat,new THREE.MeshLambertMaterial({color:0x13161d})));
+  const ov=new THREE.Mesh(G.ov,padBA({map:padTexMat(),opacity:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));ov.position.y=.008;bed.add(ov);
+  const rim=new THREE.Mesh(G.rim,padBA({opacity:.9}));rim.position.y=.012;bed.add(rim);
+  bed.position.y=.348;g.add(bed);
+  const col=new THREE.Mesh(G.col,padBA({map:padTexCol(),opacity:.14}));col.position.y=G.Y;g.add(col);
+  const rings=[];for(let k=0;k<3;k++){const m=new THREE.Mesh(G.pl,padBA({map:texRing(),color:0x8fd3ff,opacity:0}));m.position.y=.4;g.add(m);rings.push(m)}
+  const gl=vGlow(PAD_C,3.2,.28);gl.position.y=.45;g.add(gl);
+  g.traverse(o=>{o.raycast=()=>{}});
+  g.position.set(x,y,z);g.scale.setScalar(.01);sc.add(g);
+  GR.pads.push({g,bed,spr,ov,rim,col,rings,gl,x,y,z,mine,own,t:0,bt:0,cd:0,sp:0,rp:0,hit:new Map()});
   if(mine){const my=GR.pads.filter(k=>k.mine);if(my.length>2){const o=my[0];vDispose(o.g);GR.pads.splice(GR.pads.indexOf(o),1)}}
   SK.boing({x,y,z});
 }
+function padAnim(P,dt){
+  const t=P.t;let fl=0,dip=0;
+  if(P.bt>0){P.bt-=dt;const u=1-Math.max(0,P.bt)/.35;dip=u<.55?-.17*Math.sin(Math.PI*u/.55):.05*Math.sin(Math.PI*(u-.55)/.45);fl=Math.sin(Math.PI*Math.min(1,u*1.4))}
+  let s=1;if(t<.3){const k=t/.3-1;s=1+2.70158*k*k*k+1.70158*k*k}else if(t>14.7)s=(15-t)/.3;P.g.scale.setScalar(Math.max(.01,s));
+  P.bed.position.y=.348+dip;P.spr.position.y=dip*.5;
+  P.ov.rotation.y+=dt*(.7+fl*6);P.ov.material.opacity=.7+.15*Math.sin(t*2.6)+fl*.3;
+  P.rim.material.opacity=Math.min(1.2,.72+.22*Math.sin(t*4.1)+fl*.5);
+  P.col.material.opacity=.12+.035*Math.sin(t*1.9)+fl*.22;P.col.scale.y=1+fl*.7;
+  P.gl.material.opacity=.26+fl*.4;
+  P.rp+=dt*(1+fl*3)/1.5;
+  for(let k=0;k<3;k++){const m=P.rings[k],u=(P.rp+k/3)%1,r=1.9-.45*u;m.position.y=.4+u*.95;m.scale.set(r,1,r);m.material.opacity=(u<.15?u/.15:1-(u-.15)/.85)*(.45+fl*.5)}
+  P.sp-=dt;if(P.sp<=0&&t<14.7){P.sp=.12;const a=Math.random()*6.283,r=Math.random()*.8;fxEmit(3,P.x+Math.cos(a)*r,P.y+.42,P.z+Math.sin(a)*r,0,1.3+Math.random()*.9,0,.9+Math.random()*.4,.1,.02)}
+}
+/* 다른 사람 화면: 튕긴 자리에서 가까운 트램펄린도 같이 출렁 */
+function gPadHitR(x,y,z){let b=null,bd=2.2;for(const P of GR.pads){const d=Math.hypot(P.x-x,P.z-z)+Math.abs(P.y-y);if(d<bd){bd=d;b=P}}if(b)b.bt=.35;gPadFx(x,y,z)}
 function gPadFx(x,y,z){vConfetti(x,y+.4,z,24,6);fxRing(x,y+.1,z,0x4dabf7,.3,2.4,.35,'floor');SK.boing({x,y,z},1)}
 function gPadTick(dt){
   for(let i=GR.pads.length-1;i>=0;i--){
     const P=GR.pads[i];P.t+=dt;P.cd-=dt;
-    if(P.bt>0){P.bt-=dt;P.top.scale.y=1-.6*Math.sin(Math.max(0,P.bt)/.35*Math.PI);P.top.position.y=.26+Math.sin(P.t*8)*0}else P.top.scale.y=1;
+    padAnim(P,dt);
     if(P.mine){
-      if(!pl.dead&&P.cd<=0&&Math.hypot(pl.x-P.x,pl.z-P.z)<1.2&&Math.abs(pl.y-P.y)<.8&&pl.vy<=.5){pl.vy=26;pl.og=0;P.bt=.35;P.cd=.5;gPadFx(P.x,P.y,P.z);pop('트램펄린!')}
+      if(!pl.dead&&P.cd<=0&&Math.hypot(pl.x-P.x,pl.z-P.z)<1.2&&Math.abs(pl.y-P.y)<.8&&pl.vy<=.5){pl.vy=26;pl.og=0;P.bt=.35;P.cd=.5;gPadFx(P.x,P.y,P.z);pop('트램펄린!');if(mm)mpSend({t:'fx',k:'padhit',p:[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2)]})}
       gTargets().forEach(t=>{
         const k=t.e||t.r;if((P.hit.get(k)||0)>P.t)return;
         if(Math.hypot(t.x-P.x,t.z-P.z)<1.3&&Math.abs(t.y-P.y)<1){
